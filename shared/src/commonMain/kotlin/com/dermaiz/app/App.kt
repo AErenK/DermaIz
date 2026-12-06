@@ -1,12 +1,12 @@
 package com.dermaiz.app
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.dermaiz.app.domain.TriageEngine
 import com.dermaiz.app.domain.TriageResult
+import com.dermaiz.app.model.DoctorProfile
 import com.dermaiz.app.model.LesionRecord
 import com.dermaiz.app.network.AnalysisApiClient
 import com.dermaiz.app.network.LesionRepository
@@ -20,11 +20,12 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 @OptIn(ExperimentalEncodingApi::class)
 @Composable
 fun App() {
-    MaterialTheme {
+    DermaTheme {
         val navController = rememberNavController()
         val scope = rememberCoroutineScope()
 
         var pendingImageBytes by remember { mutableStateOf<ByteArray?>(null) }
+        var preselectedDoctor by remember { mutableStateOf<DoctorProfile?>(null) }
         var lastTriageResult by remember { mutableStateOf<TriageResult?>(null) }
         var isSubmitting by remember { mutableStateOf(false) }
         var submitError by remember { mutableStateOf<String?>(null) }
@@ -44,8 +45,34 @@ fun App() {
                             popUpTo("login") { inclusive = true }
                         }
                     },
+                    onNavigateToCompleteProfile = {
+                        navController.navigate("complete_profile") {
+                            popUpTo("login") { inclusive = true }
+                        }
+                    },
                     onNavigateToRegister = {
                         navController.navigate("register")
+                    }
+                )
+            }
+
+            // 1.5 Google Girişi Sonrası Profil Tamamlama
+            composable("complete_profile") {
+                CompleteProfileScreen(
+                    onNavigateToPatient = {
+                        navController.navigate("patient_home") {
+                            popUpTo("complete_profile") { inclusive = true }
+                        }
+                    },
+                    onNavigateToDoctor = {
+                        navController.navigate("doctor_evaluation") {
+                            popUpTo("complete_profile") { inclusive = true }
+                        }
+                    },
+                    onLogout = {
+                        navController.navigate("login") {
+                            popUpTo(0) { inclusive = true }
+                        }
                     }
                 )
             }
@@ -62,7 +89,8 @@ fun App() {
             // 3. Hasta Ana Ekranı
             composable("patient_home") {
                 PatientHomeScreen(
-                    onNavigateToAnalysis = {
+                    onNavigateToAnalysis = { chosenDoctor ->
+                        preselectedDoctor = chosenDoctor
                         submitError = null
                         navController.navigate("image_selection")
                     },
@@ -77,6 +105,7 @@ fun App() {
             // 4. Fotoğraf Seçim Ekranı
             composable("image_selection") {
                 ImageSelectionScreen(
+                    onBack = { navController.popBackStack() },
                     onImageSelected = { imageBytes ->
                         pendingImageBytes = imageBytes
                         submitError = null
@@ -88,10 +117,11 @@ fun App() {
             // 5. Belirti Formu -> FastAPI Analizi + Grad-CAM + Triyaj + Storage + Veritabanı
             composable("symptom_form") {
                 SymptomFormScreen(
+                    preselectedDoctor = preselectedDoctor,
                     isSubmitting = isSubmitting,
                     errorMessage = submitError,
                     onBack = { navController.popBackStack() },
-                    onSubmit = { duration, hasBleeding, changes ->
+                    onSubmit = { duration, bodyLocation, hasBleeding, hasItching, familyHistory, selectedDoctor, changes ->
                         val bytes = pendingImageBytes
                         val currentUser = Supabase.client.auth.currentUserOrNull()
                         if (bytes == null || currentUser == null) {
@@ -139,15 +169,24 @@ fun App() {
                                     isQualityOk = analysis?.isQualityOk ?: true,
                                     duration = duration,
                                     hasBleeding = hasBleeding,
+                                    hasItching = hasItching,
+                                    familyHistory = familyHistory,
+                                    bodyLocation = bodyLocation,
                                     changes = changes
                                 )
 
                                 val record = LesionRecord(
                                     patientId = currentUser.id,
                                     patientEmail = currentUser.email,
+                                    doctorId = selectedDoctor?.userId,
+                                    doctorName = selectedDoctor?.fullName,
+                                    hospitalName = selectedDoctor?.hospitalName,
                                     imageUrl = imageUrl,
                                     duration = duration,
                                     hasBleeding = hasBleeding,
+                                    hasItching = hasItching,
+                                    familyHistory = familyHistory,
+                                    bodyLocation = bodyLocation,
                                     changes = changes,
                                     aiPrediction = analysis?.prediction,
                                     aiConfidence = analysis?.confidence,
@@ -157,6 +196,7 @@ fun App() {
                                 )
                                 LesionRepository.createRecord(record)
                                 pendingImageBytes = null
+                                preselectedDoctor = null
                                 lastTriageResult = triage
                                 navController.navigate("referral_prototype") {
                                     popUpTo("patient_home") { inclusive = false }

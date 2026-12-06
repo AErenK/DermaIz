@@ -1,0 +1,576 @@
+package com.dermaiz.app.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+
+val SurfaceBg = Color(0xFFF3F6FB)
+val PrimaryNavy = Color(0xFF0F172A)
+val SecondaryAzure = Color(0xFF0284C7)
+val SurfaceContainerLowest = Color(0xFFFFFFFF)
+val SurfaceContainerLow = Color(0xFFF1F5F9)
+val SurfaceContainerHigh = Color(0xFFE0F2FE)
+val BorderSubtle = Color(0xFFE2E8F0)
+val OnSurfaceVariant = Color(0xFF475569)
+val OutlineColor = Color(0xFF94A3B8)
+val ErrorContainerBg = Color(0xFFFEE2E2)
+val OnErrorContainer = Color(0xFF991B1B)
+val ErrorColor = Color(0xFFDC2626)
+val SuccessColor = Color(0xFF15803D)
+val SuccessBg = Color(0xFFDCFCE7)
+val WarningColor = Color(0xFFB45309)
+val WarningBg = Color(0xFFFEF3C7)
+
+val GlassSurfaceColor = Color.White.copy(alpha = 0.78f)
+val GlassPillColor = Color.White.copy(alpha = 0.86f)
+val GlassBorderBrush = Brush.verticalGradient(
+    colors = listOf(
+        Color.White.copy(alpha = 0.95f),
+        Color(0xFFCBD5E1).copy(alpha = 0.55f)
+    )
+)
+
+val TURKISH_CITIES = listOf(
+    "Adana", "Adıyaman", "Afyonkarahisar", "Ağrı", "Aksaray", "Amasya", "Ankara", "Antalya",
+    "Ardahan", "Artvin", "Aydın", "Balıkesir", "Bartın", "Batman", "Bayburt", "Bilecik",
+    "Bingöl", "Bitlis", "Bolu", "Burdur", "Bursa", "Çanakkale", "Çankırı", "Çorum",
+    "Denizli", "Diyarbakır", "Düzce", "Edirne", "Elazığ", "Erzincan", "Erzurum", "Eskişehir",
+    "Gaziantep", "Giresun", "Gümüşhane", "Hakkâri", "Hatay", "Iğdır", "Isparta", "İstanbul",
+    "İzmir", "Kahramanmaraş", "Karabük", "Karaman", "Kars", "Kastamonu", "Kayseri", "Kilis",
+    "Kırıkkale", "Kırklareli", "Kırşehir", "Kocaeli", "Konya", "Kütahya", "Malatya", "Manisa",
+    "Mardin", "Mersin", "Muğla", "Muş", "Nevşehir", "Niğde", "Ordu", "Osmaniye",
+    "Rize", "Sakarya", "Samsun", "Şanlıurfa", "Siirt", "Sinop", "Şırnak", "Sivas",
+    "Tekirdağ", "Tokat", "Trabzon", "Tunceli", "Uşak", "Van", "Yalova", "Yozgat", "Zonguldak"
+)
+
+private val DermaColorScheme = lightColorScheme(
+    primary = PrimaryNavy,
+    onPrimary = Color.White,
+    secondary = SecondaryAzure,
+    onSecondary = Color.White,
+    background = SurfaceBg,
+    onBackground = PrimaryNavy,
+    surface = SurfaceContainerLowest,
+    onSurface = PrimaryNavy,
+    surfaceVariant = SurfaceContainerLow,
+    onSurfaceVariant = OnSurfaceVariant,
+    outline = OutlineColor,
+    error = ErrorColor,
+    onError = Color.White,
+    errorContainer = ErrorContainerBg,
+    onErrorContainer = OnErrorContainer
+)
+
+@Composable
+fun DermaTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = DermaColorScheme,
+        content = content
+    )
+}
+
+@Composable
+fun GlassBackdrop(
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit
+) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFFEAF2FC),
+                        Color(0xFFF4F7FB),
+                        Color(0xFFEFF4FA)
+                    )
+                )
+            )
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0xFFBAE6FD).copy(alpha = 0.40f), Color.Transparent),
+                    center = Offset(size.width * 0.88f, size.height * 0.10f),
+                    radius = size.width * 0.65f
+                ),
+                center = Offset(size.width * 0.88f, size.height * 0.10f),
+                radius = size.width * 0.65f
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0xFFC7D2FE).copy(alpha = 0.28f), Color.Transparent),
+                    center = Offset(size.width * 0.10f, size.height * 0.78f),
+                    radius = size.width * 0.60f
+                ),
+                center = Offset(size.width * 0.10f, size.height * 0.78f),
+                radius = size.width * 0.60f
+            )
+        }
+        content()
+    }
+}
+
+@Composable
+fun GlassCard(
+    modifier: Modifier = Modifier,
+    cornerRadius: Dp = 18.dp,
+    tint: Color = GlassSurfaceColor,
+    onClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit
+) {
+    val shape = RoundedCornerShape(cornerRadius)
+    if (onClick != null) {
+        Surface(
+            onClick = onClick,
+            color = tint,
+            shape = shape,
+            border = BorderStroke(1.dp, GlassBorderBrush),
+            shadowElevation = 4.dp,
+            modifier = modifier,
+            content = content
+        )
+    } else {
+        Surface(
+            color = tint,
+            shape = shape,
+            border = BorderStroke(1.dp, GlassBorderBrush),
+            shadowElevation = 4.dp,
+            modifier = modifier,
+            content = content
+        )
+    }
+}
+
+@Composable
+fun CityPickerField(
+    selectedCity: String,
+    onCitySelected: (String) -> Unit,
+    label: String = "Şehir",
+    modifier: Modifier = Modifier
+) {
+    var showDialog by remember { mutableStateOf(false) }
+    var search by remember { mutableStateOf("") }
+
+    Surface(
+        onClick = { showDialog = true },
+        color = SurfaceBg,
+        shape = RoundedCornerShape(10.dp),
+        border = BorderStroke(1.dp, BorderSubtle),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                Text(text = label, fontSize = 11.sp, color = OnSurfaceVariant)
+                Text(
+                    text = selectedCity.ifBlank { "Şehir seçiniz" },
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = PrimaryNavy
+                )
+            }
+            Text("Değiştir", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = SecondaryAzure)
+        }
+    }
+
+    if (showDialog) {
+        Dialog(onDismissRequest = { showDialog = false }) {
+            GlassCard(cornerRadius = 20.dp) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 460.dp)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(text = "Şehir Seçin", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PrimaryNavy)
+                    OutlinedTextField(
+                        value = search,
+                        onValueChange = { search = it },
+                        placeholder = { Text("Şehir ara...", fontSize = 13.sp, color = OutlineColor) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(10.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = SurfaceBg,
+                            unfocusedContainerColor = SurfaceBg,
+                            focusedBorderColor = SecondaryAzure,
+                            unfocusedBorderColor = BorderSubtle
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    val filtered = remember(search) {
+                        val q = search.trim().lowercase()
+                        if (q.isEmpty()) TURKISH_CITIES
+                        else TURKISH_CITIES.filter { it.lowercase().contains(q) }
+                    }
+                    LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
+                        items(filtered) { city ->
+                            val isSelected = city == selectedCity
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(if (isSelected) SurfaceContainerHigh else Color.Transparent)
+                                    .clickable {
+                                        onCitySelected(city)
+                                        showDialog = false
+                                    }
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = city,
+                                    fontSize = 14.sp,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                    color = PrimaryNavy
+                                )
+                                if (isSelected) {
+                                    Text("Seçili", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = SecondaryAzure)
+                                }
+                            }
+                        }
+                    }
+                    TextButton(
+                        onClick = { showDialog = false },
+                        modifier = Modifier.align(Alignment.End)
+                    ) {
+                        Text("Kapat", color = SecondaryAzure, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+    }
+}
+
+data class PatientClassExplanation(
+    val title: String,
+    val plainExplanation: String,
+    val whatToWatchFor: String
+)
+
+fun patientFriendlyClassInfo(code: String?): PatientClassExplanation {
+    return when (code?.lowercase()?.trim()) {
+        "nv" -> PatientClassExplanation(
+            title = "Sıradan Ben Benzeri Görünüm",
+            plainExplanation = "Gönderdiğiniz görüntü, genellikle zararsız olan sıradan cilt benlerine benzemektedir. Sivilce veya iltihaplı bir yapı değil, pigmentli bir ben görünümüdür.",
+            whatToWatchFor = "Çoğu zaman risk taşımaz; ancak son aylarda hızla büyüdüyse, rengi koyulaştıysa veya kanama yapıyorsa cildiye doktoruna gösterilmelidir."
+        )
+        "bkl" -> PatientClassExplanation(
+            title = "İyi Huylu Cilt Lekesi / Kabuklu Oluşum",
+            plainExplanation = "Görüntü, genellikle güneş lekesi veya zararsız yüzeysel cilt kalınlaşması (seboreik keratoz gibi) türündeki iyi huylu lekelere benzemektedir. Sivilce değildir.",
+            whatToWatchFor = "Tek başına tehlikeli değildir; fakat kanama, ağrı veya şekil değişimi varsa hekim muayenesi ile netleştirilmesi gerekir."
+        )
+        "df" -> PatientClassExplanation(
+            title = "İyi Huylu Küçük Cilt Sertliği",
+            plainExplanation = "Görüntü, çoğu zaman küçük bir cilt tahrişi veya böcek ısırığı sonrası kalabilen zararsız, sertçe cilt kabarıklığına benzemektedir.",
+            whatToWatchFor = "Genellikle tedavi gerektirmez; ancak büyür veya ağrı yaparsa dermatoloji kontrolü önerilir."
+        )
+        "vasc" -> PatientClassExplanation(
+            title = "Damar Kaynaklı Kırmızı Cilt Lekesi",
+            plainExplanation = "Görüntü, kılcal damarların cilt yüzeyinde toplanmasıyla oluşan kırmızı/mor renkli iyi huylu damar benlerine (anjiyom gibi) benzemektedir.",
+            whatToWatchFor = "Çarpma sonucu kolayca kanıyorsa veya hızla büyüyorsa doktora görünmeniz iyi olur."
+        )
+        "akiec" -> PatientClassExplanation(
+            title = "Güneş Hasarına Bağlı Pürüzlü Cilt Lekesi",
+            plainExplanation = "Görüntü, uzun süre güneşe maruz kalan bölgelerde çıkan, pullu veya pürüzlü cilt lekelerine benzemektedir. İleride risk oluşturabileceği için erken kontrol önemlidir.",
+            whatToWatchFor = "Yakın dönemde bir Dermatoloji (Cildiye) uzmanının değerlendirmesi önerilir."
+        )
+        "bcc" -> PatientClassExplanation(
+            title = "Uzman İncelemesi Gerektiren Şüpheli Oluşum",
+            plainExplanation = "Görüntü, iyileşmeyen küçük yara veya parlak kabarıklık şeklinde görülebilen ve mutlaka cildiye doktorunun incelemesi gereken bir cilt lezyonuna benzemektedir.",
+            whatToWatchFor = "Bu bir kesin tanı değildir; ancak erken muayene çok önemli olduğu için gecikmeden Dermatoloji polikliniğine başvurmanız önerilir."
+        )
+        "mel" -> PatientClassExplanation(
+            title = "Öncelikli Kontrol Gerektiren Riskli Ben / Leke Şüphesi",
+            plainExplanation = "Görüntü, renk ve sınır yapısı açısından cildiye uzmanı tarafından öncelikli olarak görülmesi gereken riskli bir cilt lekesine benzemektedir.",
+            whatToWatchFor = "Kesin tanı yalnızca doktor muayenesiyle konur; en kısa sürede Dermatoloji uzmanına muayene olmanız önerilir."
+        )
+        else -> PatientClassExplanation(
+            title = "Belirtilerinize Göre Ön Değerlendirme",
+            plainExplanation = "Yapay zekâ görüntü analizi bu kayıt için eklenemediğinden ön değerlendirme yalnızca bildirdiğiniz şikâyet ve risk faktörlerine göre yapılmıştır.",
+            whatToWatchFor = "Kaydınız hekim triyaj havuzuna iletilmiştir; şikâyetiniz devam ederse Dermatoloji muayenesi önerilir."
+        )
+    }
+}
+
+fun lesionClassDisplayName(code: String?): String {
+    return when (code?.lowercase()?.trim()) {
+        "mel" -> "Melanom Şüphesi (mel)"
+        "bcc" -> "Bazal Hücreli Karsinom (bcc)"
+        "akiec" -> "Aktinik Keratoz / İEK (akiec)"
+        "bkl" -> "Benign Keratoz Benzeri Lezyon (bkl)"
+        "df" -> "Dermatofibrom (df)"
+        "nv" -> "Melanositik Nevüs / Ben (nv)"
+        "vasc" -> "Vasküler Lezyon (vasc)"
+        else -> code ?: "Belirsiz"
+    }
+}
+
+fun lesionClinicalSummary(code: String?): String {
+    return when (code?.lowercase()?.trim()) {
+        "mel" -> "Melanositlerden gelişen yüksek riskli pigmentli lezyon şüphesi. Erken dermoskopik muayene ve biyopsi değerlendirmesi önerilir."
+        "bcc" -> "En sık görülen malign deri tümörü şüphesi. Yavaş büyür; klinik doğrulama ve öncelikli dermatoloji değerlendirmesi gerekir."
+        "akiec" -> "Güneş hasarına bağlı prekanseröz/intraepitelyal lezyon grubu. Takip ve tedavi planlaması için dermatoloji muayenesi önerilir."
+        "bkl" -> "Genellikle iyi huylu seboreik keratoz veya solar lentigo grubu. Ani büyüme, renk değişimi veya kanama yoksa rutin takip edilir."
+        "df" -> "Dermal yerleşimli, çoğunlukla iyi huylu sert nodüler lezyon. Klinik muayene ile doğrulanır."
+        "nv" -> "İyi huylu melanositik ben grubu. ABCDE kriterleri açısından değişim göstermediği sürece düzenli gözlem yeterlidir."
+        "vasc" -> "Anjiyom veya hemanjiyom gibi damarsal kökenli lezyon grubu. Kanama veya hızlı büyüme durumunda değerlendirilmelidir."
+        else -> "Kesin tanı klinik ve dermoskopik hekim muayenesi ile konur."
+    }
+}
+
+@Composable
+fun MedicalCrossIcon(
+    tint: Color = Color.White,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val armThickness = w * 0.28f
+        val armLength = w * 0.72f
+        val offset = (w - armLength) / 2f
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset((w - armThickness) / 2f, offset),
+            size = Size(armThickness, armLength),
+            cornerRadius = CornerRadius(armThickness * 0.25f)
+        )
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(offset, (h - armThickness) / 2f),
+            size = Size(armLength, armThickness),
+            cornerRadius = CornerRadius(armThickness * 0.25f)
+        )
+    }
+}
+
+@Composable
+fun CameraScanIcon(
+    tint: Color = SecondaryAzure,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val strokeWidth = size.minDimension * 0.085f
+        val w = size.width
+        val h = size.height
+        val c = w * 0.22f
+        val m = w * 0.12f
+
+        val corners = listOf(
+            listOf(Offset(m, m + c), Offset(m, m), Offset(m + c, m)),
+            listOf(Offset(w - m - c, m), Offset(w - m, m), Offset(w - m, m + c)),
+            listOf(Offset(m, h - m - c), Offset(m, h - m), Offset(m + c, h - m)),
+            listOf(Offset(w - m - c, h - m), Offset(w - m, h - m), Offset(w - m, h - m - c))
+        )
+        corners.forEach { pts ->
+            val path = Path().apply {
+                moveTo(pts[0].x, pts[0].y)
+                lineTo(pts[1].x, pts[1].y)
+                lineTo(pts[2].x, pts[2].y)
+            }
+            drawPath(path, color = tint, style = Stroke(width = strokeWidth, cap = StrokeCap.Round))
+        }
+
+        drawCircle(
+            color = tint,
+            radius = size.minDimension * 0.19f,
+            style = Stroke(width = strokeWidth)
+        )
+        drawCircle(
+            color = tint,
+            radius = size.minDimension * 0.06f
+        )
+    }
+}
+
+@Composable
+fun FolderHistoryIcon(
+    tint: Color = OutlineColor,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val stroke = Stroke(width = size.minDimension * 0.08f, cap = StrokeCap.Round)
+        val w = size.width
+        val h = size.height
+        val path = Path().apply {
+            moveTo(w * 0.14f, h * 0.28f)
+            lineTo(w * 0.42f, h * 0.28f)
+            lineTo(w * 0.50f, h * 0.36f)
+            lineTo(w * 0.86f, h * 0.36f)
+            lineTo(w * 0.86f, h * 0.78f)
+            lineTo(w * 0.14f, h * 0.78f)
+            close()
+        }
+        drawPath(path, color = tint, style = stroke)
+    }
+}
+
+@Composable
+fun UserBadgeIcon(
+    tint: Color = PrimaryNavy,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val stroke = Stroke(width = size.minDimension * 0.09f, cap = StrokeCap.Round)
+        val w = size.width
+        val h = size.height
+        drawCircle(
+            color = tint,
+            radius = w * 0.17f,
+            center = Offset(w * 0.5f, h * 0.32f),
+            style = stroke
+        )
+        val bodyPath = Path().apply {
+            moveTo(w * 0.22f, h * 0.82f)
+            quadraticTo(w * 0.5f, h * 0.54f, w * 0.78f, h * 0.82f)
+        }
+        drawPath(bodyPath, color = tint, style = stroke)
+    }
+}
+
+@Composable
+fun EyeToggleIcon(
+    visible: Boolean,
+    tint: Color = OnSurfaceVariant,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val stroke = Stroke(width = size.minDimension * 0.09f, cap = StrokeCap.Round)
+        val w = size.width
+        val h = size.height
+        val eyePath = Path().apply {
+            moveTo(w * 0.1f, h * 0.5f)
+            quadraticTo(w * 0.5f, h * 0.15f, w * 0.9f, h * 0.5f)
+            quadraticTo(w * 0.5f, h * 0.85f, w * 0.1f, h * 0.5f)
+        }
+        drawPath(eyePath, color = tint, style = stroke)
+        drawCircle(
+            color = tint,
+            radius = w * 0.12f,
+            center = Offset(w * 0.5f, h * 0.5f),
+            style = stroke
+        )
+        if (!visible) {
+            drawLine(
+                color = tint,
+                start = Offset(w * 0.18f, h * 0.82f),
+                end = Offset(w * 0.82f, h * 0.18f),
+                strokeWidth = size.minDimension * 0.09f,
+                cap = StrokeCap.Round
+            )
+        }
+    }
+}
+
+@Composable
+fun NavHomeIcon(
+    tint: Color,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val stroke = Stroke(width = size.minDimension * 0.09f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val w = size.width
+        val h = size.height
+        val path = Path().apply {
+            moveTo(w * 0.15f, h * 0.45f)
+            lineTo(w * 0.50f, h * 0.16f)
+            lineTo(w * 0.85f, h * 0.45f)
+            lineTo(w * 0.85f, h * 0.84f)
+            lineTo(w * 0.60f, h * 0.84f)
+            lineTo(w * 0.60f, h * 0.58f)
+            lineTo(w * 0.40f, h * 0.58f)
+            lineTo(w * 0.40f, h * 0.84f)
+            lineTo(w * 0.15f, h * 0.84f)
+            close()
+        }
+        drawPath(path, color = tint, style = stroke)
+    }
+}
+
+@Composable
+fun NavListIcon(
+    tint: Color,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val sw = size.minDimension * 0.09f
+        val w = size.width
+        val h = size.height
+        listOf(0.28f, 0.50f, 0.72f).forEach { y ->
+            drawCircle(color = tint, radius = sw * 0.65f, center = Offset(w * 0.22f, h * y))
+            drawLine(
+                color = tint,
+                start = Offset(w * 0.36f, h * y),
+                end = Offset(w * 0.82f, h * y),
+                strokeWidth = sw,
+                cap = StrokeCap.Round
+            )
+        }
+    }
+}
+
+@Composable
+fun NavChartIcon(
+    tint: Color,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val sw = size.minDimension * 0.09f
+        val w = size.width
+        val h = size.height
+        drawLine(color = tint, start = Offset(w * 0.24f, h * 0.80f), end = Offset(w * 0.24f, h * 0.52f), strokeWidth = sw * 1.4f, cap = StrokeCap.Round)
+        drawLine(color = tint, start = Offset(w * 0.50f, h * 0.80f), end = Offset(w * 0.50f, h * 0.24f), strokeWidth = sw * 1.4f, cap = StrokeCap.Round)
+        drawLine(color = tint, start = Offset(w * 0.76f, h * 0.80f), end = Offset(w * 0.76f, h * 0.40f), strokeWidth = sw * 1.4f, cap = StrokeCap.Round)
+    }
+}
+
+@Composable
+fun NavHospitalIcon(
+    tint: Color,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val sw = size.minDimension * 0.085f
+        val w = size.width
+        val h = size.height
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(w * 0.18f, h * 0.18f),
+            size = Size(w * 0.64f, h * 0.66f),
+            cornerRadius = CornerRadius(w * 0.1f),
+            style = Stroke(width = sw)
+        )
+        drawLine(color = tint, start = Offset(w * 0.50f, h * 0.34f), end = Offset(w * 0.50f, h * 0.64f), strokeWidth = sw, cap = StrokeCap.Round)
+        drawLine(color = tint, start = Offset(w * 0.35f, h * 0.49f), end = Offset(w * 0.65f, h * 0.49f), strokeWidth = sw, cap = StrokeCap.Round)
+    }
+}

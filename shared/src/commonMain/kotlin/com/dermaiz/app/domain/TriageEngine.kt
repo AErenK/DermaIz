@@ -1,6 +1,8 @@
 package com.dermaiz.app.domain
 
 data class TriageResult(
+    val aiPrediction: String? = null,
+    val aiConfidence: Double? = null,
     val imageOnlyPriority: String,
     val combinedPriority: String,
     val rationale: String,
@@ -13,7 +15,7 @@ object TriageEngine {
     private val moderateRiskClasses = setOf("bkl", "df", "vasc")
 
     /**
-     * 1. Yaklaşım (yalnızca görüntü) ve 2. Yaklaşım (görüntü + belirti)
+     * 1. Yaklaşım (yalnızca görüntü) ve 2. Yaklaşım (görüntü + belirti + klinik öykü)
      * triyaj önceliklerini deneysel kurallarla hesaplar.
      */
     fun evaluate(
@@ -22,6 +24,9 @@ object TriageEngine {
         isQualityOk: Boolean = true,
         duration: String,
         hasBleeding: Boolean,
+        hasItching: Boolean = false,
+        familyHistory: Boolean = false,
+        bodyLocation: String? = null,
         changes: String
     ): TriageResult {
         val normalizedPred = aiPrediction?.lowercase()?.trim().orEmpty()
@@ -41,13 +46,13 @@ object TriageEngine {
             "büyüdü", "büyüme", "koyulaş", "renk", "şekil", "asimetri", "yara", "kabuk", "hızlı"
         ).any { normalizedChanges.contains(it) }
 
-        // 2. Yaklaşım: Görüntü + Belirti birlikte değerlendirmesi
+        // 2. Yaklaşım: Görüntü + Belirti + Aile Öyküsü birlikte değerlendirmesi
         val combinedPriority = when {
-            !isQualityOk -> "Orta" // Düşük kalite nedeniyle hekim/yeniden çekim önerilir; düşük öncelik verilmez
+            !isQualityOk -> "Orta"
             imageOnlyPriority == "Yüksek" -> "Yüksek"
             hasBleeding -> "Yüksek"
-            imageOnlyPriority == "Orta" && hasRapidOrSuspiciousChange -> "Yüksek"
-            hasRapidOrSuspiciousChange -> "Orta"
+            imageOnlyPriority == "Orta" && (hasRapidOrSuspiciousChange || familyHistory) -> "Yüksek"
+            hasRapidOrSuspiciousChange || hasItching || familyHistory -> "Orta"
             imageOnlyPriority == "Orta" -> "Orta"
             else -> "Düşük"
         }
@@ -57,7 +62,10 @@ object TriageEngine {
         if (normalizedPred.isNotBlank()) {
             reasons.add("Model tahmini: $aiPrediction (%${(confidence * 100).toInt()})")
         }
+        if (!bodyLocation.isNullOrBlank()) reasons.add("Bölge: $bodyLocation")
         if (hasBleeding) reasons.add("Kanama/sızıntı bildirildi")
+        if (hasItching) reasons.add("Kaşıntı/ağrı eşlik ediyor")
+        if (familyHistory) reasons.add("Ailede cilt kanseri öyküsü mevcut")
         if (hasRapidOrSuspiciousChange) reasons.add("Boyut/renk/şekil değişimi tarif edildi")
         if (duration.isNotBlank()) reasons.add("Süre: $duration")
 
@@ -68,6 +76,8 @@ object TriageEngine {
         }
 
         return TriageResult(
+            aiPrediction = aiPrediction,
+            aiConfidence = aiConfidence,
             imageOnlyPriority = imageOnlyPriority,
             combinedPriority = combinedPriority,
             rationale = reasons.joinToString(" • "),

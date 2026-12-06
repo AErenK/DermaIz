@@ -4,5 +4,17 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+    <key>NSCameraUsageDescription</key>
+    <string>Cilt lezyonu fotoğrafı çekebilmek için kamera erişimi gereklidir.</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>com.dermaiz.app</string>
+            </array>
+        </dict>
+    </array>
+
 </dict>
 </plist>

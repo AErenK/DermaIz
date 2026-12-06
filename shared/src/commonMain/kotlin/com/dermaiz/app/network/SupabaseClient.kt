@@ -13,7 +13,11 @@ object Supabase {
         supabaseUrl = SUPABASE_URL,
         supabaseKey = SUPABASE_KEY
     ) {
-        install(Auth)
+        install(Auth) {
+            scheme = "com.dermaiz.app"
+            host = "login-callback"
+            alwaysAutoRefresh = false
+        }
         install(Postgrest)
         install(Storage)
     }

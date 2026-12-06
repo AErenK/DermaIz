@@ -1,5 +1,6 @@
 package com.dermaiz.app.network
 
+import com.dermaiz.app.model.DoctorProfile
 import com.dermaiz.app.model.LesionRecord
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Order
@@ -8,6 +9,7 @@ import kotlin.random.Random
 
 object LesionRepository {
     private const val TABLE_NAME = "lesion_records"
+    private const val DOCTORS_TABLE = "doctors"
     private const val BUCKET_NAME = "lesion-images"
 
     suspend fun uploadLesionImage(bytes: ByteArray, patientId: String): String {
@@ -30,6 +32,53 @@ object LesionRepository {
         return bucket.publicUrl(filePath)
     }
 
+    suspend fun getDoctors(): List<DoctorProfile> {
+        return try {
+            Supabase.client.from(DOCTORS_TABLE)
+                .select {
+                    order("city", Order.ASCENDING)
+                }
+                .decodeList<DoctorProfile>()
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    suspend fun getDoctorProfile(userId: String): DoctorProfile? {
+        return try {
+            Supabase.client.from(DOCTORS_TABLE)
+                .select {
+                    filter {
+                        eq("user_id", userId)
+                    }
+                }
+                .decodeList<DoctorProfile>()
+                .firstOrNull()
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    suspend fun upsertDoctorProfile(profile: DoctorProfile) {
+        val existing = getDoctorProfile(profile.userId)
+        if (existing == null) {
+            Supabase.client.from(DOCTORS_TABLE).insert(profile)
+        } else {
+            Supabase.client.from(DOCTORS_TABLE).update(
+                {
+                    set("full_name", profile.fullName)
+                    set("hospital_name", profile.hospitalName)
+                    set("city", profile.city)
+                    set("specialty", profile.specialty)
+                }
+            ) {
+                filter {
+                    eq("user_id", profile.userId)
+                }
+            }
+        }
+    }
+
     suspend fun createRecord(record: LesionRecord) {
         Supabase.client.from(TABLE_NAME).insert(record)
     }
@@ -45,9 +94,13 @@ object LesionRepository {
             .decodeList<LesionRecord>()
     }
 
-    suspend fun getAllRecordsForDoctor(): List<LesionRecord> {
+    suspend fun getAllRecordsForDoctor(doctorUserId: String? = null): List<LesionRecord> {
+        if (doctorUserId == null) return emptyList()
         return Supabase.client.from(TABLE_NAME)
             .select {
+                filter {
+                    eq("doctor_id", doctorUserId)
+                }
                 order("created_at", Order.DESCENDING)
             }
             .decodeList<LesionRecord>()
