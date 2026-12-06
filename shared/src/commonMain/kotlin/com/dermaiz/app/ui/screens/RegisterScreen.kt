@@ -145,7 +145,10 @@ fun RegisterScreen(
                         Text(text = "E-Posta Adresi", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = PrimaryNavy)
                         OutlinedTextField(
                             value = email,
-                            onValueChange = { email = it },
+                            onValueChange = {
+                                email = it
+                                errorMessage = null
+                            },
                             placeholder = { Text("ornek@mail.com", color = OutlineColor, fontSize = 13.sp) },
                             singleLine = true,
                             shape = RoundedCornerShape(8.dp),
@@ -163,7 +166,10 @@ fun RegisterScreen(
                         Text(text = "Şifre (En az 6 karakter)", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = PrimaryNavy)
                         OutlinedTextField(
                             value = password,
-                            onValueChange = { password = it },
+                            onValueChange = {
+                                password = it
+                                errorMessage = null
+                            },
                             placeholder = { Text("••••••••", color = OutlineColor, fontSize = 13.sp) },
                             singleLine = true,
                             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
@@ -195,12 +201,22 @@ fun RegisterScreen(
                     Button(
                         onClick = {
                             scope.launch {
+                                val cleanEmail = email.trim()
+                                if (!cleanEmail.contains("@") || !cleanEmail.contains(".")) {
+                                    errorMessage = "Lütfen geçerli bir e-posta adresi giriniz."
+                                    return@launch
+                                }
+                                if (password.length < 6) {
+                                    errorMessage = "Şifre en az 6 karakter olmalıdır."
+                                    return@launch
+                                }
+
                                 isLoading = true
                                 errorMessage = null
                                 successMessage = null
                                 try {
                                     Supabase.client.auth.signUpWith(Email) {
-                                        this.email = email
+                                        this.email = cleanEmail
                                         this.password = password
                                         this.data = buildJsonObject {
                                             put("role", selectedRole)
@@ -208,7 +224,15 @@ fun RegisterScreen(
                                     }
                                     successMessage = "Kayıt başarılı! Giriş sayfasına dönebilirsiniz."
                                 } catch (e: Exception) {
-                                    errorMessage = "Kayıt başarısız. Şifre kurallarını kontrol edin."
+                                    println("🔥 REGISTER HATASI: ${e.message}")
+                                    val msg = e.message.orEmpty()
+                                    errorMessage = when {
+                                        msg.contains("rate limit", ignoreCase = true) ->
+                                            "E-posta gönderim limiti aşıldı. Supabase Auth ayarlarından 'Confirm email' seçeneğini kapatın."
+                                        msg.contains("already registered", ignoreCase = true) ->
+                                            "Bu e-posta adresi zaten kayıtlı."
+                                        else -> "Kayıt başarısız: $msg"
+                                    }
                                 } finally {
                                     isLoading = false
                                 }
@@ -216,7 +240,8 @@ fun RegisterScreen(
                         },
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
-                        modifier = Modifier.fillMaxWidth().height(48.dp)
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        enabled = !isLoading
                     ) {
                         if (isLoading) {
                             CircularProgressIndicator(color = Color.White, modifier = Modifier.size(22.dp))

@@ -11,6 +11,9 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun SymptomFormScreen(
+    isSubmitting: Boolean = false,
+    errorMessage: String? = null,
+    onBack: () -> Unit = {},
     onSubmit: (duration: String, hasBleeding: Boolean, changes: String) -> Unit
 ) {
     var duration by remember { mutableStateOf("") }
@@ -25,10 +28,18 @@ fun SymptomFormScreen(
         horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.Top
     ) {
+        TextButton(
+            onClick = onBack,
+            enabled = !isSubmitting,
+            contentPadding = PaddingValues(0.dp)
+        ) {
+            Text("← Fotoğraf Seçimine Dön")
+        }
+
         Text(
             text = "Belirti ve Şikayetler",
             style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(bottom = 24.dp, top = 16.dp)
+            modifier = Modifier.padding(bottom = 24.dp, top = 8.dp)
         )
 
         // 1. Şikayet Süresi
@@ -41,6 +52,7 @@ fun SymptomFormScreen(
             value = duration,
             onValueChange = { duration = it },
             placeholder = { Text("Örn: Yaklaşık 3 aydır") },
+            enabled = !isSubmitting,
             modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
         )
 
@@ -51,7 +63,8 @@ fun SymptomFormScreen(
         ) {
             Checkbox(
                 checked = hasBleeding,
-                onCheckedChange = { hasBleeding = it }
+                onCheckedChange = { hasBleeding = it },
+                enabled = !isSubmitting
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
@@ -70,18 +83,35 @@ fun SymptomFormScreen(
             value = changes,
             onValueChange = { changes = it },
             placeholder = { Text("Örn: Son bir ayda rengi koyulaştı ve büyüdü") },
-            modifier = Modifier.fillMaxWidth().height(120.dp).padding(bottom = 32.dp),
+            enabled = !isSubmitting,
+            modifier = Modifier.fillMaxWidth().height(120.dp).padding(bottom = 16.dp),
             maxLines = 4
         )
 
+        if (errorMessage != null) {
+            Text(
+                text = errorMessage,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
+        }
+
         Button(
-            onClick = { onSubmit(duration, hasBleeding, changes) },
+            onClick = { onSubmit(duration.trim(), hasBleeding, changes.trim()) },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
-            enabled = duration.isNotBlank() && changes.isNotBlank()
+            enabled = !isSubmitting && duration.isNotBlank() && changes.isNotBlank()
         ) {
-            Text("Analize Gönder")
+            if (isSubmitting) {
+                CircularProgressIndicator(
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(22.dp)
+                )
+            } else {
+                Text("Kaydet ve Gönder")
+            }
         }
     }
 }

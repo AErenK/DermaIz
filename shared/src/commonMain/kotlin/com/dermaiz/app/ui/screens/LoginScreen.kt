@@ -3,7 +3,6 @@ package com.dermaiz.app.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -238,10 +237,14 @@ fun LoginScreen(
                         }
                         OutlinedTextField(
                             value = identifier,
-                            onValueChange = { identifier = it },
+                            onValueChange = {
+                                identifier = it
+                                errorMessage = null
+                            },
                             placeholder = { Text(if (selectedRole == "patient") "ornek@mail.com" else "hekim@maku.edu.tr", color = OutlineColor, fontSize = 13.sp) },
                             singleLine = true,
                             shape = RoundedCornerShape(8.dp),
+                            isError = errorMessage != null,
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedContainerColor = SurfaceContainerLow,
                                 unfocusedContainerColor = SurfaceContainerLow,
@@ -256,9 +259,13 @@ fun LoginScreen(
                         Text(text = "Şifre", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = PrimaryNavy)
                         OutlinedTextField(
                             value = password,
-                            onValueChange = { password = it },
+                            onValueChange = {
+                                password = it
+                                errorMessage = null
+                            },
                             placeholder = { Text("••••••••", color = OutlineColor, fontSize = 13.sp) },
                             singleLine = true,
+                            isError = errorMessage != null,
                             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                             trailingIcon = {
                                 IconButton(onClick = { passwordVisible = !passwordVisible }) {
@@ -301,21 +308,53 @@ fun LoginScreen(
                     Button(
                         onClick = {
                             scope.launch {
+                                val cleanEmail = identifier.trim()
+                                if (!cleanEmail.contains("@") || !cleanEmail.contains(".")) {
+                                    errorMessage = "Lütfen geçerli bir e-posta adresi giriniz."
+                                    return@launch
+                                }
+                                if (password.length < 6) {
+                                    errorMessage = "Şifreniz en az 6 karakter olmalıdır."
+                                    return@launch
+                                }
+
                                 isLoading = true
                                 errorMessage = null
                                 try {
                                     Supabase.client.auth.signInWith(Email) {
-                                        this.email = identifier
+                                        email = cleanEmail
                                         this.password = password
                                     }
-                                    val userRole = Supabase.client.auth.currentUserOrNull()
-                                        ?.userMetadata?.get("role")?.jsonPrimitive?.content
-                                    if (userRole == "doctor" || selectedRole == "doctor") onNavigateToDoctor()
-                                    else onNavigateToPatient()
+
+                                    val userRole = try {
+                                        Supabase.client.auth.currentUserOrNull()
+                                            ?.userMetadata?.get("role")?.jsonPrimitive?.content
+                                    } catch (e: Exception) {
+                                        null
+                                    }
+
+                                    if (userRole != null && userRole != selectedRole) {
+                                        Supabase.client.auth.signOut()
+                                        val expectedTab = if (userRole == "doctor") "Hekim Girişi" else "Hasta Girişi"
+                                        errorMessage = "Bu hesap '$expectedTab' rolüne kayıtlı. Lütfen doğru sekmeyi seçin."
+                                        return@launch
+                                    }
+
+                                    if (userRole == "doctor") {
+                                        onNavigateToDoctor()
+                                    } else {
+                                        onNavigateToPatient()
+                                    }
                                 } catch (e: Exception) {
-                                    println("🔥 iOS LOGIN HATASI: ${e.message}") // Hata konsola düşecek
-                                    e.printStackTrace()
-                                    errorMessage = "Giriş başarısız. Bilgilerinizi kontrol edin."
+                                    println("🔥 LOGIN HATASI: ${e.message}")
+                                    val msg = e.message.orEmpty()
+                                    errorMessage = when {
+                                        msg.contains("Email not confirmed", ignoreCase = true) ->
+                                            "E-posta doğrulanmamış. Supabase Auth ayarlarından 'Confirm email' seçeneğini kapatın."
+                                        msg.contains("Invalid login credentials", ignoreCase = true) ->
+                                            "E-posta veya şifre hatalı."
+                                        else -> "Giriş hatası: $msg"
+                                    }
                                 } finally {
                                     isLoading = false
                                 }
@@ -323,39 +362,13 @@ fun LoginScreen(
                         },
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
-                        modifier = Modifier.fillMaxWidth().height(48.dp)
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        enabled = !isLoading
                     ) {
                         if (isLoading) {
                             CircularProgressIndicator(color = Color.White, modifier = Modifier.size(22.dp))
                         } else {
                             Text(text = "Giriş Yap", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                        }
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        HorizontalDivider(modifier = Modifier.weight(1f), color = SurfaceContainerHigh)
-                        Text("VEYA", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = OutlineColor)
-                        HorizontalDivider(modifier = Modifier.weight(1f), color = SurfaceContainerHigh)
-                    }
-
-                    Button(
-                        onClick = {},
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = ErrorContainerBg),
-                        modifier = Modifier.fillMaxWidth().height(48.dp)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Box(
-                                modifier = Modifier.size(20.dp).clip(CircleShape).background(ErrorColor),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text("★", color = Color.White, fontSize = 10.sp)
-                            }
-                            Text(text = "e-Devlet Kapısı ile Giriş Yap", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = OnErrorContainer)
                         }
                     }
                 }

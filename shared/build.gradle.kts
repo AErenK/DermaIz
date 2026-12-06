@@ -55,21 +55,22 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.navigation.compose)
 
-            // Supabase (BOM ve Modüller - Versiyon kataloğu üzerinden kararlı yönetim)
+            // Supabase (Sürüm numarası yazmıyoruz, BOM yönetiyor)
             implementation(project.dependencies.platform(libs.supabase.bom))
             implementation(libs.supabase.auth)
             implementation(libs.supabase.postgrest)
+            implementation("io.github.jan-tennert.supabase:storage-kt")
+
+            // Kotlinx Datetime (Serializer hatasını kökten çözer)
+            implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.6.0")
 
             // Ktor Core
             implementation(libs.ktor.client.core)
-
             implementation("io.github.vinceglb:filekit-compose:0.8.8")
-            // Compose Multiplatform için resmi Navigasyon kütüphanesi
             implementation("org.jetbrains.androidx.navigation:navigation-compose:2.8.0-alpha10")
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
-            implementation("io.ktor:ktor-client-darwin:3.6.1")
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

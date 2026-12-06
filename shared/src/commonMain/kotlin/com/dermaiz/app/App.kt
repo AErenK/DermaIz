@@ -1,46 +1,184 @@
 package com.dermaiz.app
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.dermaiz.app.domain.TriageEngine
+import com.dermaiz.app.domain.TriageResult
+import com.dermaiz.app.model.LesionRecord
+import com.dermaiz.app.network.AnalysisApiClient
+import com.dermaiz.app.network.LesionRepository
+import com.dermaiz.app.network.Supabase
 import com.dermaiz.app.ui.screens.*
+import io.github.jan.supabase.auth.auth
+import kotlinx.coroutines.launch
 
 @Composable
 fun App() {
     MaterialTheme {
         val navController = rememberNavController()
+        val scope = rememberCoroutineScope()
 
-        NavHost(navController = navController, startDestination = "image_selection") {
+        var pendingImageBytes by remember { mutableStateOf<ByteArray?>(null) }
+        var lastTriageResult by remember { mutableStateOf<TriageResult?>(null) }
+        var isSubmitting by remember { mutableStateOf(false) }
+        var submitError by remember { mutableStateOf<String?>(null) }
 
-            // 1. Aşama: Fotoğraf Seçimi (Hasta Akışı)
+        NavHost(navController = navController, startDestination = "login") {
+
+            // 1. Giriş Sayfası
+            composable("login") {
+                LoginScreen(
+                    onNavigateToPatient = {
+                        navController.navigate("patient_home") {
+                            popUpTo("login") { inclusive = true }
+                        }
+                    },
+                    onNavigateToDoctor = {
+                        navController.navigate("doctor_evaluation") {
+                            popUpTo("login") { inclusive = true }
+                        }
+                    },
+                    onNavigateToRegister = {
+                        navController.navigate("register")
+                    }
+                )
+            }
+
+            // 2. Kayıt Ol Sayfası
+            composable("register") {
+                RegisterScreen(
+                    onNavigateBackToLogin = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+
+            // 3. Hasta Ana Ekranı
+            composable("patient_home") {
+                PatientHomeScreen(
+                    onNavigateToAnalysis = {
+                        submitError = null
+                        navController.navigate("image_selection")
+                    },
+                    onLogout = {
+                        navController.navigate("login") {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    }
+                )
+            }
+
+            // 4. Fotoğraf Seçim Ekranı
             composable("image_selection") {
                 ImageSelectionScreen(
                     onImageSelected = { imageBytes ->
-                        // Fotoğraf seçilince form ekranına geç
+                        pendingImageBytes = imageBytes
+                        submitError = null
                         navController.navigate("symptom_form")
                     }
                 )
             }
 
-            // 2. Aşama: Belirti Formu (Hasta Akışı)
+            // 5. Belirti Formu -> FastAPI Analizi + Triyaj + Storage + Veritabanı
             composable("symptom_form") {
                 SymptomFormScreen(
+                    isSubmitting = isSubmitting,
+                    errorMessage = submitError,
+                    onBack = { navController.popBackStack() },
                     onSubmit = { duration, hasBleeding, changes ->
-                        // Form gönderilince demo olarak direkt doktor paneline geçiyoruz
-                        navController.navigate("doctor_evaluation")
+                        val bytes = pendingImageBytes
+                        val currentUser = Supabase.client.auth.currentUserOrNull()
+                        if (bytes == null || currentUser == null) {
+                            submitError = "Fotoğraf veya oturum bilgisi eksik."
+                            return@SymptomFormScreen
+                        }
+
+                        scope.launch {
+                            isSubmitting = true
+                            submitError = null
+                            try {
+                                val analysis = try {
+                                    AnalysisApiClient.analyzeLesion(bytes)
+                                } catch (_: Exception) {
+                                    null
+                                }
+
+                                if (analysis != null && !analysis.isQualityOk) {
+                                    submitError = analysis.qualityMessage
+                                        ?: "Fotoğraf kalitesi yetersiz, lütfen yeniden çekin."
+                                    return@launch
+                                }
+
+                                val imageUrl = LesionRepository.uploadLesionImage(
+                                    bytes = bytes,
+                                    patientId = currentUser.id
+                                )
+
+                                val triage = TriageEngine.evaluate(
+                                    aiPrediction = analysis?.prediction,
+                                    aiConfidence = analysis?.confidence,
+                                    isQualityOk = analysis?.isQualityOk ?: true,
+                                    duration = duration,
+                                    hasBleeding = hasBleeding,
+                                    changes = changes
+                                )
+
+                                val record = LesionRecord(
+                                    patientId = currentUser.id,
+                                    patientEmail = currentUser.email,
+                                    imageUrl = imageUrl,
+                                    duration = duration,
+                                    hasBleeding = hasBleeding,
+                                    changes = changes,
+                                    aiPrediction = analysis?.prediction,
+                                    aiConfidence = analysis?.confidence,
+                                    systemPriority = triage.combinedPriority,
+                                    status = "pending"
+                                )
+                                LesionRepository.createRecord(record)
+                                pendingImageBytes = null
+                                lastTriageResult = triage
+                                navController.navigate("referral_prototype") {
+                                    popUpTo("patient_home") { inclusive = false }
+                                }
+                            } catch (e: Exception) {
+                                submitError = "Kayıt gönderilemedi: ${e.message}"
+                            } finally {
+                                isSubmitting = false
+                            }
+                        }
                     }
                 )
             }
 
-            // 3. Aşama: Doktor Değerlendirmesi (Doktor Akışı)
+            // 6. MHRS / Neyim Var? Yönlendirme Prototipi
+            composable("referral_prototype") {
+                val result = lastTriageResult ?: TriageEngine.evaluate(
+                    aiPrediction = null,
+                    aiConfidence = null,
+                    duration = "",
+                    hasBleeding = false,
+                    changes = ""
+                )
+                ReferralPrototypeScreen(
+                    triageResult = result,
+                    onDone = {
+                        navController.navigate("patient_home") {
+                            popUpTo("patient_home") { inclusive = true }
+                        }
+                    }
+                )
+            }
+
+            // 7. Doktor Değerlendirme Paneli
             composable("doctor_evaluation") {
                 DoctorEvaluationScreen(
-                    onPrioritySelected = { priority ->
-                        // Doktor onaylayınca yapılacak işlem (şimdilik başa dön)
-                        navController.navigate("image_selection") {
-                            popUpTo(0) // Geçmişi temizle
+                    onLogout = {
+                        navController.navigate("login") {
+                            popUpTo(0) { inclusive = true }
                         }
                     }
                 )
