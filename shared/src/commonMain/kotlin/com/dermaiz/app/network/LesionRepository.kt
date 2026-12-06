@@ -20,6 +20,16 @@ object LesionRepository {
         return bucket.publicUrl(filePath)
     }
 
+    suspend fun uploadGradcamImage(bytes: ByteArray, patientId: String): String {
+        val randomSuffix = Random.nextInt(100000, 999999)
+        val filePath = "$patientId/gradcam_$randomSuffix.png"
+        val bucket = Supabase.client.storage.from(BUCKET_NAME)
+        bucket.upload(filePath, bytes) {
+            upsert = false
+        }
+        return bucket.publicUrl(filePath)
+    }
+
     suspend fun createRecord(record: LesionRecord) {
         Supabase.client.from(TABLE_NAME).insert(record)
     }

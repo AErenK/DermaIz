@@ -62,7 +62,7 @@ kotlin {
             implementation("io.github.jan-tennert.supabase:storage-kt")
 
             // Kotlinx Datetime (Serializer hatasını kökten çözer)
-            implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.6.0")
+            implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1-0.6.x-compat")
 
             // Ktor Core
             implementation(libs.ktor.client.core)

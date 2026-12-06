@@ -59,7 +59,8 @@ fun PatientHomeScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(64.dp)
+                        .statusBarsPadding()
+                        .height(56.dp)
                         .padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -85,7 +86,7 @@ fun PatientHomeScreen(
                         )
                     }
 
-                    IconButton(onClick = {
+                    TextButton(onClick = {
                         scope.launch {
                             try {
                                 Supabase.client.auth.signOut()
@@ -105,6 +106,7 @@ fun PatientHomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .navigationBarsPadding()
                 .verticalScroll(scrollState)
                 .padding(horizontal = 20.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)

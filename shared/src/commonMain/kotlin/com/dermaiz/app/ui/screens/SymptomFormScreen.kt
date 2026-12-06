@@ -1,12 +1,20 @@
 package com.dermaiz.app.ui.screens
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -20,16 +28,32 @@ fun SymptomFormScreen(
     var hasBleeding by remember { mutableStateOf(false) }
     var changes by remember { mutableStateOf("") }
 
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .imePadding()
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = {
+                    focusManager.clearFocus()
+                    keyboardController?.hide()
+                })
+            }
             .padding(24.dp)
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.Top
     ) {
         TextButton(
-            onClick = onBack,
+            onClick = {
+                focusManager.clearFocus()
+                keyboardController?.hide()
+                onBack()
+            },
             enabled = !isSubmitting,
             contentPadding = PaddingValues(0.dp)
         ) {
@@ -53,6 +77,11 @@ fun SymptomFormScreen(
             onValueChange = { duration = it },
             placeholder = { Text("Örn: Yaklaşık 3 aydır") },
             enabled = !isSubmitting,
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            keyboardActions = KeyboardActions(
+                onNext = { focusManager.moveFocus(FocusDirection.Down) }
+            ),
             modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
         )
 
@@ -63,7 +92,11 @@ fun SymptomFormScreen(
         ) {
             Checkbox(
                 checked = hasBleeding,
-                onCheckedChange = { hasBleeding = it },
+                onCheckedChange = {
+                    focusManager.clearFocus()
+                    keyboardController?.hide()
+                    hasBleeding = it
+                },
                 enabled = !isSubmitting
             )
             Spacer(modifier = Modifier.width(8.dp))
@@ -84,6 +117,13 @@ fun SymptomFormScreen(
             onValueChange = { changes = it },
             placeholder = { Text("Örn: Son bir ayda rengi koyulaştı ve büyüdü") },
             enabled = !isSubmitting,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(
+                onDone = {
+                    focusManager.clearFocus()
+                    keyboardController?.hide()
+                }
+            ),
             modifier = Modifier.fillMaxWidth().height(120.dp).padding(bottom = 16.dp),
             maxLines = 4
         )
@@ -98,7 +138,11 @@ fun SymptomFormScreen(
         }
 
         Button(
-            onClick = { onSubmit(duration.trim(), hasBleeding, changes.trim()) },
+            onClick = {
+                focusManager.clearFocus()
+                keyboardController?.hide()
+                onSubmit(duration.trim(), hasBleeding, changes.trim())
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),

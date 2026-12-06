@@ -21,7 +21,7 @@ data class AnalysisResponse(
 
 object AnalysisApiClient {
     // Android emülatör için 10.0.2.2, iOS simülatör için 127.0.0.1 kullanılır
-    var baseUrl: String = "http://10.0.2.2:8000"
+    var baseUrl: String = "http://192.168.1.102:8000"
 
     private val httpClient = HttpClient()
     private val json = Json { ignoreUnknownKeys = true }

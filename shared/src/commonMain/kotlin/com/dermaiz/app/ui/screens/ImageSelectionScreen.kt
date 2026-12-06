@@ -8,22 +8,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.vinceglb.filekit.compose.rememberFilePickerLauncher
 import io.github.vinceglb.filekit.core.PickerType
-import kotlinx.coroutines.launch // Yeni eklendi
+import kotlinx.coroutines.launch
 
 @Composable
 fun ImageSelectionScreen(
     onImageSelected: (ByteArray) -> Unit
 ) {
     val coroutineScope = rememberCoroutineScope()
+    var cameraNotice by remember { mutableStateOf(false) }
 
     val launcher = rememberFilePickerLauncher(
         type = PickerType.Image,
         title = "Lezyon Fotoğrafı Seç"
     ) { file ->
-        // Kullanıcı bir dosya seçtiğinde burası tetiklenir
         file?.let { selectedFile ->
             coroutineScope.launch {
-                // Dosyayı byte dizisine çevirip ana akışa (navigasyona) gönderiyoruz
                 val bytes = selectedFile.readBytes()
                 onImageSelected(bytes)
             }
@@ -33,6 +32,8 @@ fun ImageSelectionScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -51,7 +52,10 @@ fun ImageSelectionScreen(
         )
 
         Button(
-            onClick = { launcher.launch() },
+            onClick = {
+                cameraNotice = false
+                launcher.launch()
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
@@ -61,14 +65,21 @@ fun ImageSelectionScreen(
         }
 
         OutlinedButton(
-            onClick = {
-                // TODO: Kamera entegrasyonu daha sonra eklenecek
-            },
+            onClick = { cameraNotice = true },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
         ) {
             Text("Kamera ile Çek")
+        }
+
+        if (cameraNotice) {
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = "Doğrudan kamera çekimi iOS/Android izin yapılandırması sonrası aktif edilecektir. Şimdilik 'Galeriden Fotoğraf Seç' ile devam edebilirsiniz.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary
+            )
         }
     }
 }

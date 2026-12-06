@@ -29,6 +29,8 @@ fun ReferralPrototypeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .statusBarsPadding()
+                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -66,6 +68,19 @@ fun ReferralPrototypeScreen(
                         text = triageResult.urgencyAdvice,
                         fontSize = 13.sp,
                         color = OnSurfaceVariant
+                    )
+                    HorizontalDivider()
+                    Text(
+                        text = "1. Yaklaşım (Yalnızca Görüntü): ${triageResult.imageOnlyPriority}",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = PrimaryNavy
+                    )
+                    Text(
+                        text = "2. Yaklaşım (Görüntü + Belirti): ${triageResult.combinedPriority}",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = SecondaryAzure
                     )
                     if (triageResult.rationale.isNotBlank()) {
                         HorizontalDivider()

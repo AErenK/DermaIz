@@ -14,7 +14,10 @@ import com.dermaiz.app.network.Supabase
 import com.dermaiz.app.ui.screens.*
 import io.github.jan.supabase.auth.auth
 import kotlinx.coroutines.launch
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
 
+@OptIn(ExperimentalEncodingApi::class)
 @Composable
 fun App() {
     MaterialTheme {
@@ -82,7 +85,7 @@ fun App() {
                 )
             }
 
-            // 5. Belirti Formu -> FastAPI Analizi + Triyaj + Storage + Veritabanı
+            // 5. Belirti Formu -> FastAPI Analizi + Grad-CAM + Triyaj + Storage + Veritabanı
             composable("symptom_form") {
                 SymptomFormScreen(
                     isSubmitting = isSubmitting,
@@ -117,6 +120,19 @@ fun App() {
                                     patientId = currentUser.id
                                 )
 
+                                val gradcamUrl = analysis?.gradcamBase64?.let { rawBase64 ->
+                                    try {
+                                        val cleanBase64 = rawBase64.substringAfter("base64,", rawBase64).trim()
+                                        val gradcamBytes = Base64.decode(cleanBase64)
+                                        LesionRepository.uploadGradcamImage(
+                                            bytes = gradcamBytes,
+                                            patientId = currentUser.id
+                                        )
+                                    } catch (_: Exception) {
+                                        null
+                                    }
+                                }
+
                                 val triage = TriageEngine.evaluate(
                                     aiPrediction = analysis?.prediction,
                                     aiConfidence = analysis?.confidence,
@@ -135,6 +151,7 @@ fun App() {
                                     changes = changes,
                                     aiPrediction = analysis?.prediction,
                                     aiConfidence = analysis?.confidence,
+                                    gradcamUrl = gradcamUrl,
                                     systemPriority = triage.combinedPriority,
                                     status = "pending"
                                 )
