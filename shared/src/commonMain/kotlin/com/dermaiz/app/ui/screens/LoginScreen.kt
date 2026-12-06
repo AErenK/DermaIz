@@ -61,9 +61,21 @@ fun LoginScreen(
     LaunchedEffect(sessionStatus, isLoading) {
         if (!isLoading && sessionStatus is SessionStatus.Authenticated) {
             isOAuthPending = false
-            val user = Supabase.client.auth.currentUserOrNull()
-            val role = try { user?.userMetadata?.get("role")?.jsonPrimitive?.content } catch (_: Exception) { null }
-            val city = try { user?.userMetadata?.get("city")?.jsonPrimitive?.content } catch (_: Exception) { null }
+            var user = (sessionStatus as SessionStatus.Authenticated).session.user
+                ?: Supabase.client.auth.currentUserOrNull()
+            var role = try { user?.userMetadata?.get("role")?.jsonPrimitive?.content } catch (_: Exception) { null }
+            var city = try { user?.userMetadata?.get("city")?.jsonPrimitive?.content } catch (_: Exception) { null }
+
+            if (role.isNullOrBlank() || city.isNullOrBlank()) {
+                user = try {
+                    Supabase.client.auth.retrieveUserForCurrentSession(updateSession = true)
+                } catch (_: Exception) {
+                    user
+                }
+                role = try { user?.userMetadata?.get("role")?.jsonPrimitive?.content } catch (_: Exception) { null }
+                city = try { user?.userMetadata?.get("city")?.jsonPrimitive?.content } catch (_: Exception) { null }
+            }
+
             when {
                 role.isNullOrBlank() || city.isNullOrBlank() -> onNavigateToCompleteProfile()
                 role == "doctor" -> onNavigateToDoctor()
@@ -71,6 +83,7 @@ fun LoginScreen(
             }
         }
     }
+
 
     GlassBackdrop {
         Scaffold(

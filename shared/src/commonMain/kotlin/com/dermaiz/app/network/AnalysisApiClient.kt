@@ -3,6 +3,7 @@ package com.dermaiz.app.network
 import io.ktor.client.HttpClient
 import io.ktor.client.request.forms.formData
 import io.ktor.client.request.forms.submitFormWithBinaryData
+import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
@@ -20,8 +21,7 @@ data class AnalysisResponse(
 )
 
 object AnalysisApiClient {
-    // Android emülatör için 10.0.2.2, iOS simülatör için 127.0.0.1 kullanılır
-    var baseUrl: String = "http://192.168.1.102:8000"
+    var baseUrl: String = "https://footnote-nucleus-pretended.ngrok-free.dev"
 
     private val httpClient = HttpClient()
     private val json = Json { ignoreUnknownKeys = true }
@@ -39,7 +39,9 @@ object AnalysisApiClient {
                     }
                 )
             }
-        )
+        ) {
+            header("ngrok-skip-browser-warning", "true")
+        }
         return json.decodeFromString<AnalysisResponse>(response.bodyAsText())
     }
 }

@@ -38,29 +38,31 @@ fun CompleteProfileScreen(
     onLogout: () -> Unit
 ) {
     val currentUser = Supabase.client.auth.currentUserOrNull()
+    val meta = currentUser?.userMetadata
+
+    fun metaStr(key: String): String = try {
+        meta?.get(key)?.jsonPrimitive?.content.orEmpty()
+    } catch (_: Exception) {
+        ""
+    }
+
     val googleName = remember {
-        try {
-            currentUser?.userMetadata?.get("full_name")?.jsonPrimitive?.content
-                ?: currentUser?.userMetadata?.get("name")?.jsonPrimitive?.content
-                ?: ""
-        } catch (_: Exception) {
-            ""
-        }
+        metaStr("full_name").ifBlank { metaStr("name") }
     }
 
     val doctorTitles = listOf("Uzm. Dr.", "Dr. Öğr. Üyesi", "Doç. Dr.", "Prof. Dr.", "Asistan Dr.")
     val specialties = listOf("Dermatoloji", "Aile Hekimliği", "Plastik Cerrahi")
     val genderOptions = listOf("Kadın", "Erkek", "Belirtmek istemiyorum")
 
-    var selectedRole by remember { mutableStateOf("patient") }
+    var selectedRole by remember { mutableStateOf(metaStr("role").ifBlank { "patient" }) }
     var fullName by remember { mutableStateOf(googleName) }
-    var selectedCity by remember { mutableStateOf("Burdur") }
-    var ageText by remember { mutableStateOf("") }
-    var selectedGender by remember { mutableStateOf("Belirtmek istemiyorum") }
+    var selectedCity by remember { mutableStateOf(metaStr("city").ifBlank { "Burdur" }) }
+    var ageText by remember { mutableStateOf(metaStr("age")) }
+    var selectedGender by remember { mutableStateOf(metaStr("gender").ifBlank { "Belirtmek istemiyorum" }) }
     var selectedTitle by remember { mutableStateOf("Uzm. Dr.") }
-    var selectedSpecialty by remember { mutableStateOf("Dermatoloji") }
-    var hospitalName by remember { mutableStateOf("") }
-    var licenseNo by remember { mutableStateOf("") }
+    var selectedSpecialty by remember { mutableStateOf(metaStr("specialty").ifBlank { "Dermatoloji" }) }
+    var hospitalName by remember { mutableStateOf(metaStr("hospital_name")) }
+    var licenseNo by remember { mutableStateOf(metaStr("license_no")) }
     var acceptedTerms by remember { mutableStateOf(false) }
 
     var isSaving by remember { mutableStateOf(false) }
