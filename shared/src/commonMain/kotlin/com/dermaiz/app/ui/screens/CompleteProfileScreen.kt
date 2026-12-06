@@ -183,7 +183,7 @@ fun CompleteProfileScreen(
                                         onClick = { selectedTitle = t },
                                         label = { Text(t, fontSize = 11.sp) },
                                         colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = PrimaryNavy,
+                                            selectedContainerColor = ButtonNavy,
                                             selectedLabelColor = Color.White,
                                             containerColor = SurfaceBg,
                                             labelColor = PrimaryNavy
@@ -429,7 +429,7 @@ fun CompleteProfileScreen(
                             },
                             enabled = !isSaving,
                             shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
+                            colors = ButtonDefaults.buttonColors(containerColor = ButtonNavy),
                             modifier = Modifier.fillMaxWidth().height(50.dp)
                         ) {
                             if (isSaving) {

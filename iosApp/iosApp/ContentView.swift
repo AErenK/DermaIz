@@ -1,18 +1,21 @@
-import UIKit
 import SwiftUI
 import Shared
 
-struct ComposeView: UIViewControllerRepresentable {
-    func makeUIViewController(context: Self.Context) -> UIViewController {
-        MainViewControllerKt.MainViewController()
-    }
-
-    func updateUIViewController(_ uiViewController: UIViewController, context: Self.Context) {}
-}
-
 struct ContentView: View {
+    @StateObject private var appState = DermaAppState()
+
     var body: some View {
-        ComposeView()
-            .ignoresSafeArea()
+        Group {
+            if !appState.session.isAuthenticated {
+                LoginView()
+            } else if appState.session.needsProfileCompletion {
+                CompleteProfileView()
+            } else if appState.session.role == "doctor" {
+                DoctorTabView()
+            } else {
+                PatientTabView()
+            }
+        }
+        .environmentObject(appState)
     }
 }

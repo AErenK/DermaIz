@@ -370,7 +370,7 @@ fun DoctorEvaluationScreen(
                                     modifier = Modifier
                                         .size(30.dp)
                                         .clip(RoundedCornerShape(8.dp))
-                                        .background(PrimaryNavy),
+                                        .background(ButtonNavy),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     MedicalCrossIcon(tint = Color.White, modifier = Modifier.size(16.dp))
@@ -487,7 +487,7 @@ fun DoctorEvaluationScreen(
                                             onClick = { caseFilter = filter },
                                             label = { Text(filter, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
                                             colors = FilterChipDefaults.filterChipColors(
-                                                selectedContainerColor = PrimaryNavy,
+                                                selectedContainerColor = ButtonNavy,
                                                 selectedLabelColor = Color.White,
                                                 containerColor = GlassSurfaceColor,
                                                 labelColor = PrimaryNavy
@@ -849,7 +849,7 @@ fun DoctorEvaluationScreen(
                                         },
                                         enabled = !isSaving && current.id != null,
                                         shape = RoundedCornerShape(14.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
+                                        colors = ButtonDefaults.buttonColors(containerColor = ButtonNavy),
                                         modifier = Modifier.fillMaxWidth().height(52.dp)
                                     ) {
                                         if (isSaving) {

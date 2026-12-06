@@ -28,31 +28,106 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 
-val SurfaceBg = Color(0xFFF3F6FB)
-val PrimaryNavy = Color(0xFF0F172A)
-val SecondaryAzure = Color(0xFF0284C7)
-val SurfaceContainerLowest = Color(0xFFFFFFFF)
-val SurfaceContainerLow = Color(0xFFF1F5F9)
-val SurfaceContainerHigh = Color(0xFFE0F2FE)
-val BorderSubtle = Color(0xFFE2E8F0)
-val OnSurfaceVariant = Color(0xFF475569)
-val OutlineColor = Color(0xFF94A3B8)
-val ErrorContainerBg = Color(0xFFFEE2E2)
-val OnErrorContainer = Color(0xFF991B1B)
-val ErrorColor = Color(0xFFDC2626)
-val SuccessColor = Color(0xFF15803D)
-val SuccessBg = Color(0xFFDCFCE7)
-val WarningColor = Color(0xFFB45309)
-val WarningBg = Color(0xFFFEF3C7)
+private val LightSurfaceBg = Color(0xFFF3F6FB)
+private val LightPrimaryNavy = Color(0xFF0F172A)
+private val LightSecondaryAzure = Color(0xFF0284C7)
+private val LightSurfaceLowest = Color(0xFFFFFFFF)
+private val LightSurfaceLow = Color(0xFFF1F5F9)
+private val LightSurfaceHigh = Color(0xFFE0F2FE)
+private val LightBorderSubtle = Color(0xFFE2E8F0)
+private val LightOnSurfaceVariant = Color(0xFF475569)
+private val LightOutlineColor = Color(0xFF94A3B8)
+private val LightErrorContainerBg = Color(0xFFFEE2E2)
+private val LightOnErrorContainer = Color(0xFF991B1B)
+private val LightErrorColor = Color(0xFFDC2626)
 
-val GlassSurfaceColor = Color.White.copy(alpha = 0.78f)
-val GlassPillColor = Color.White.copy(alpha = 0.86f)
-val GlassBorderBrush = Brush.verticalGradient(
-    colors = listOf(
-        Color.White.copy(alpha = 0.95f),
-        Color(0xFFCBD5E1).copy(alpha = 0.55f)
-    )
-)
+val SurfaceBg: Color
+    @Composable @ReadOnlyComposable
+    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF090F1A) else LightSurfaceBg
+
+val PrimaryNavy: Color
+    @Composable @ReadOnlyComposable
+    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFFF1F5F9) else LightPrimaryNavy
+
+val ButtonNavy: Color
+    @Composable @ReadOnlyComposable
+    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF0284C7) else LightPrimaryNavy
+
+val SecondaryAzure: Color
+    @Composable @ReadOnlyComposable
+    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF38BDF8) else LightSecondaryAzure
+
+val SurfaceContainerLowest: Color
+    @Composable @ReadOnlyComposable
+    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF111827) else LightSurfaceLowest
+
+val SurfaceContainerLow: Color
+    @Composable @ReadOnlyComposable
+    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF1E293B) else LightSurfaceLow
+
+val SurfaceContainerHigh: Color
+    @Composable @ReadOnlyComposable
+    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF0C4A6E) else LightSurfaceHigh
+
+val BorderSubtle: Color
+    @Composable @ReadOnlyComposable
+    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF334155) else LightBorderSubtle
+
+val OnSurfaceVariant: Color
+    @Composable @ReadOnlyComposable
+    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFFCBD5E1) else LightOnSurfaceVariant
+
+val OutlineColor: Color
+    @Composable @ReadOnlyComposable
+    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF64748B) else LightOutlineColor
+
+val ErrorContainerBg: Color
+    @Composable @ReadOnlyComposable
+    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF7F1D1D) else LightErrorContainerBg
+
+val OnErrorContainer: Color
+    @Composable @ReadOnlyComposable
+    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFFFEE2E2) else LightOnErrorContainer
+
+val ErrorColor: Color
+    @Composable @ReadOnlyComposable
+    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFFF87171) else LightErrorColor
+
+val SuccessColor: Color
+    @Composable @ReadOnlyComposable
+    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF4ADE80) else Color(0xFF15803D)
+
+val SuccessBg: Color
+    @Composable @ReadOnlyComposable
+    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF14532D) else Color(0xFFDCFCE7)
+
+val WarningColor: Color
+    @Composable @ReadOnlyComposable
+    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFFFBBF24) else Color(0xFFB45309)
+
+val WarningBg: Color
+    @Composable @ReadOnlyComposable
+    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF78350F) else Color(0xFFFEF3C7)
+
+val GlassSurfaceColor: Color
+    @Composable @ReadOnlyComposable
+    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF111827).copy(alpha = 0.82f) else Color.White.copy(alpha = 0.78f)
+
+val GlassPillColor: Color
+    @Composable @ReadOnlyComposable
+    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF1E293B).copy(alpha = 0.90f) else Color.White.copy(alpha = 0.86f)
+
+val GlassBorderBrush: Brush
+    @Composable @ReadOnlyComposable
+    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) {
+        Brush.verticalGradient(
+            colors = listOf(Color.White.copy(alpha = 0.18f), Color.White.copy(alpha = 0.05f))
+        )
+    } else {
+        Brush.verticalGradient(
+            colors = listOf(Color.White.copy(alpha = 0.95f), Color(0xFFCBD5E1).copy(alpha = 0.55f))
+        )
+    }
 
 val TURKISH_CITIES = listOf(
     "Adana", "Adıyaman", "Afyonkarahisar", "Ağrı", "Aksaray", "Amasya", "Ankara", "Antalya",
@@ -67,28 +142,49 @@ val TURKISH_CITIES = listOf(
     "Tekirdağ", "Tokat", "Trabzon", "Tunceli", "Uşak", "Van", "Yalova", "Yozgat", "Zonguldak"
 )
 
-private val DermaColorScheme = lightColorScheme(
-    primary = PrimaryNavy,
+private val DermaLightColorScheme = lightColorScheme(
+    primary = LightPrimaryNavy,
     onPrimary = Color.White,
-    secondary = SecondaryAzure,
+    secondary = LightSecondaryAzure,
     onSecondary = Color.White,
-    background = SurfaceBg,
-    onBackground = PrimaryNavy,
-    surface = SurfaceContainerLowest,
-    onSurface = PrimaryNavy,
-    surfaceVariant = SurfaceContainerLow,
-    onSurfaceVariant = OnSurfaceVariant,
-    outline = OutlineColor,
-    error = ErrorColor,
+    background = LightSurfaceBg,
+    onBackground = LightPrimaryNavy,
+    surface = LightSurfaceLowest,
+    onSurface = LightPrimaryNavy,
+    surfaceVariant = LightSurfaceLow,
+    onSurfaceVariant = LightOnSurfaceVariant,
+    outline = LightOutlineColor,
+    error = LightErrorColor,
     onError = Color.White,
-    errorContainer = ErrorContainerBg,
-    onErrorContainer = OnErrorContainer
+    errorContainer = LightErrorContainerBg,
+    onErrorContainer = LightOnErrorContainer
+)
+
+private val DermaDarkColorScheme = darkColorScheme(
+    primary = Color(0xFF38BDF8),
+    onPrimary = Color(0xFF0F172A),
+    secondary = Color(0xFF0284C7),
+    onSecondary = Color.White,
+    background = Color(0xFF090F1A),
+    onBackground = Color(0xFFF1F5F9),
+    surface = Color(0xFF111827),
+    onSurface = Color(0xFFF1F5F9),
+    surfaceVariant = Color(0xFF1E293B),
+    onSurfaceVariant = Color(0xFFCBD5E1),
+    outline = Color(0xFF64748B),
+    error = Color(0xFFF87171),
+    onError = Color(0xFF450A0A),
+    errorContainer = Color(0xFF7F1D1D),
+    onErrorContainer = Color(0xFFFEE2E2)
 )
 
 @Composable
-fun DermaTheme(content: @Composable () -> Unit) {
+fun DermaTheme(
+    darkTheme: Boolean = androidx.compose.foundation.isSystemInDarkTheme(),
+    content: @Composable () -> Unit
+) {
     MaterialTheme(
-        colorScheme = DermaColorScheme,
+        colorScheme = if (darkTheme) DermaDarkColorScheme else DermaLightColorScheme,
         content = content
     )
 }
@@ -98,23 +194,27 @@ fun GlassBackdrop(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit
 ) {
+    val isDark = androidx.compose.foundation.isSystemInDarkTheme()
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFFEAF2FC),
-                        Color(0xFFF4F7FB),
-                        Color(0xFFEFF4FA)
-                    )
+                    colors = if (isDark) {
+                        listOf(Color(0xFF090F1A), Color(0xFF0F172A), Color(0xFF111C2E))
+                    } else {
+                        listOf(Color(0xFFEAF2FC), Color(0xFFF4F7FB), Color(0xFFEFF4FA))
+                    }
                 )
             )
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFFBAE6FD).copy(alpha = 0.40f), Color.Transparent),
+                    colors = listOf(
+                        (if (isDark) Color(0xFF0284C7).copy(alpha = 0.22f) else Color(0xFFBAE6FD).copy(alpha = 0.40f)),
+                        Color.Transparent
+                    ),
                     center = Offset(size.width * 0.88f, size.height * 0.10f),
                     radius = size.width * 0.65f
                 ),
@@ -123,7 +223,10 @@ fun GlassBackdrop(
             )
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFFC7D2FE).copy(alpha = 0.28f), Color.Transparent),
+                    colors = listOf(
+                        (if (isDark) Color(0xFF6366F1).copy(alpha = 0.18f) else Color(0xFFC7D2FE).copy(alpha = 0.28f)),
+                        Color.Transparent
+                    ),
                     center = Offset(size.width * 0.10f, size.height * 0.78f),
                     radius = size.width * 0.60f
                 ),

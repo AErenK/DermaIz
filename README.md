@@ -1,24 +1,86 @@
-This is a Kotlin Multiplatform project targeting Android, iOS.
+# Dermaİz — Cilt Lezyonu Ön Değerlendirme ve Klinik Teletriyaj Prototipi
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+**Dermaİz**, dermatolojik lezyon görüntülerinin yapay zekâ destekli ön analizini klinik anamnez ve risk faktörleriyle birleştirerek hasta–hekim arası ön triyaj sürecini destekleyen **Kotlin Multiplatform (Android & iOS)** tabanlı bir mobil teletriyaj prototipidir.
 
-* [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
-
-### Running the apps
-
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
-
-- Android app: `./gradlew :androidApp:assembleDebug`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+> **Akademik ve Klinik Bilgilendirme:** Dermaİz kesin tıbbi tanı koymaz. Sistem, yalnızca ön değerlendirme ve hekim randevu önceliklendirme desteği sunmak amacıyla geliştirilmiştir; kesin tanı dermatoloji uzmanı muayenesi ile konur.
 
 ---
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+## Temel Özellikler
+
+- **Çift Platformlu Özgün Arayüz:**
+  - **Android:** Compose Multiplatform & Material 3 tabanlı Liquid Glass arayüz, tam Aydınlık / Karanlık Mod desteği.
+  - **iOS:** `IosDermaBridge` üzerinden ortak Kotlin iş mantığına bağlanan **Native SwiftUI** arayüz (`TabView`, `NavigationStack`, `.ultraThinMaterial` cam kartlar, SF Symbols, `PhotosPicker`, kamera entegrasyonu ve tam Aydınlık / Karanlık Mod desteği).
+- **Hibrit Triyaj Motoru (`TriageEngine`):**
+  - **1. Yaklaşım (Yalnızca Görüntü):** Derin öğrenme modelinin tahmin sınıfı ve güven skoruna göre ön önceliklendirme.
+  - **2. Yaklaşım (Görüntü + Klinik Anamnez):** Vücut bölgesi, şikâyet süresi, kanama/sızıntı, kaşıntı/ağrı, ailede cilt kanseri öyküsü ve zaman içi değişim bilgileriyle birleştirilmiş kapsamlı triyaj puanlaması.
+- **Açıklanabilir Yapay Zekâ (Grad-CAM) ve Görüntü Kalite Kontrolü:**
+  - Modelin odaklandığı lezyon bölgelerini hekim panelinde ısı haritası (Grad-CAM) olarak görselleştirme ve yakınlaştırma.
+  - Bulanık veya yetersiz aydınlatmalı görselleri ön elemeden geçiren kalite filtresi.
+- **Rol Bazlı Kimlik Doğrulama ve Veri İzolasyonu:**
+  - E-posta/şifre ve **Google OAuth** ile giriş, ilk girişte rol ve şehir tamamlama (`CompleteProfile`).
+  - Şehir öncelikli hastane ve hekim seçimi; her hekimin yalnızca kendisine atanan vakaları görebildiği satır düzeyi güvenlik (Supabase RLS).
+- **Hasta Dostu Sonuç Ekranı & Hekim Triyaj Paneli:**
+  - Hastalar için tıbbi jargondan arındırılmış yalın Türkçe açıklamalar, ABCDE rehberi ve **MHRS** yönlendirmesi.
+  - Hekimler için akıllı öncelik sıralaması, zaman içi (önceki vs. güncel fotoğraf) lezyon kıyaslama, klinik özet istatistikleri ve hekim kararı/notu kaydetme.
+
+---
+
+## Teknoloji Yığını
+
+| Katman | Teknoloji |
+| :--- | :--- |
+| **Ortak Çekirdek (`shared`)** | Kotlin Multiplatform, Ktor Client, Kotlinx Serialization, Coroutines |
+| **Android Arayüzü** | Jetpack Compose Multiplatform, Material 3 |
+| **iOS Arayüzü (`iosApp`)** | Native SwiftUI, PhotosUI, UIKit Kamera Köprüsü |
+| **Backend & Veritabanı** | Supabase (`Auth`, `Postgrest`, `Storage` + RLS Politikaları) |
+| **Yapay Zekâ Servisi** | FastAPI, PyTorch (`EfficientNet-B0` — HAM10000, 7 sınıf), OpenCV, Grad-CAM |
+
+### Model Performans Özeti (HAM10000)
+- **Mimari:** EfficientNet-B0 (7 sınıf: `mel`, `bcc`, `akiec`, `bkl`, `df`, `nv`, `vasc`)
+- **Test Doğruluğu:** `%80.46`
+- **Macro Recall:** `0.7421`
+- **Weighted F1-Score:** `0.8076`
+
+---
+
+## Proje Yapısı
+
+```text
+DermaIz/
+├── shared/
+│   └── src/
+│       ├── commonMain/kotlin/com/dermaiz/app/
+│       │   ├── domain/          # TriageEngine (1. ve 2. yaklaşım karar kuralları)
+│       │   ├── model/           # LesionRecord, DoctorProfile veri modelleri
+│       │   ├── network/         # Supabase istemcisi, LesionRepository, AnalysisApiClient
+│       │   └── ui/screens/      # Android / ortak Compose ekranları ve DermaTheme
+│       ├── androidMain/         # Android kamera başlatıcı ve platform kodları
+│       └── iosMain/             # IosDermaBridge, derin bağlantı (deep link) ve iOS kamera köprüsü
+├── iosApp/
+│   └── iosApp/                  # Native SwiftUI ekranları (Auth, Patient, Doctor, DesignSystem)
+└── androidApp/                  # Android uygulama giriş noktası
+```
+
+---
+
+## Kurulum ve Çalıştırma
+
+### 1. Android
+Android Studio üzerinden `androidApp` konfigürasyonunu seçerek çalıştırabilir veya terminalden derleyebilirsiniz:
+```bash
+./gradlew :androidApp:assembleDebug
+```
+
+### 2. iOS (Xcode)
+`iosApp/iosApp.xcodeproj` projesini Xcode'da açıp hedef cihazı seçerek derleyip çalıştırabilirsiniz (derleme aşamasında `Compile Kotlin Framework` betiği `:shared` modülünü otomatik olarak bağlar).
+
+### 3. Yapay Zekâ Servisi (FastAPI + ngrok)
+Backend dizininde FastAPI sunucusunu başlatın:
+```bash
+uvicorn main:app --host 0.0.0.0 --port 8000
+```
+Mobil cihazların farklı ağlardan da erişebilmesi için tüneli açın ve `AnalysisApiClient.kt` içindeki `baseUrl` alanını kendi tünel/sunucu adresinizle eşleştirin:
+```bash
+ngrok http --url=<sabit-domaininiz> 8000
+```

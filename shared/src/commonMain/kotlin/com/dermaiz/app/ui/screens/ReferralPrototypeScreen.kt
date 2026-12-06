@@ -211,7 +211,7 @@ fun ReferralPrototypeScreen(
                 Button(
                     onClick = onDone,
                     shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
+                    colors = ButtonDefaults.buttonColors(containerColor = ButtonNavy),
                     modifier = Modifier.fillMaxWidth().height(52.dp)
                 ) {
                     Text("Ana Sayfaya Dön", color = Color.White, fontWeight = FontWeight.SemiBold)

@@ -223,7 +223,7 @@ fun SymptomFormScreen(
                                         onClick = { cityFilter = cityOpt },
                                         label = { Text(cityOpt, fontSize = 11.sp) },
                                         colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = PrimaryNavy,
+                                            selectedContainerColor = ButtonNavy,
                                             selectedLabelColor = Color.White,
                                             containerColor = SurfaceBg,
                                             labelColor = PrimaryNavy
@@ -353,7 +353,7 @@ fun SymptomFormScreen(
                                     enabled = !isSubmitting,
                                     label = { Text(preset, fontSize = 12.sp) },
                                     colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = PrimaryNavy,
+                                        selectedContainerColor = ButtonNavy,
                                         selectedLabelColor = Color.White,
                                         containerColor = SurfaceBg,
                                         labelColor = PrimaryNavy
@@ -545,7 +545,7 @@ fun SymptomFormScreen(
                         )
                     },
                     shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
+                    colors = ButtonDefaults.buttonColors(containerColor = ButtonNavy),
                     modifier = Modifier.fillMaxWidth().height(54.dp),
                     enabled = !isSubmitting && selectedDuration.isNotBlank() && combinedChanges.isNotBlank() && (selectedDoctor != null || doctors.isEmpty())
                 ) {

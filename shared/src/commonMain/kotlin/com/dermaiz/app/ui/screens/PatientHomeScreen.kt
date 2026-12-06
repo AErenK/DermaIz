@@ -258,7 +258,7 @@ fun PatientHomeScreen(
                                     modifier = Modifier
                                         .size(30.dp)
                                         .clip(RoundedCornerShape(8.dp))
-                                        .background(PrimaryNavy),
+                                        .background(ButtonNavy),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     MedicalCrossIcon(tint = Color.White, modifier = Modifier.size(16.dp))
@@ -475,7 +475,7 @@ fun PatientHomeScreen(
                                             onClick = { cityFilter = cityOpt },
                                             label = { Text(cityOpt, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
                                             colors = FilterChipDefaults.filterChipColors(
-                                                selectedContainerColor = PrimaryNavy,
+                                                selectedContainerColor = ButtonNavy,
                                                 selectedLabelColor = Color.White,
                                                 containerColor = SurfaceBg,
                                                 labelColor = PrimaryNavy
@@ -575,7 +575,7 @@ fun PatientHomeScreen(
                                         Button(
                                             onClick = { onNavigateToAnalysis(doc) },
                                             shape = RoundedCornerShape(10.dp),
-                                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
+                                            colors = ButtonDefaults.buttonColors(containerColor = ButtonNavy),
                                             modifier = Modifier.fillMaxWidth().height(42.dp)
                                         ) {
                                             Text("Bu Hekime Analiz Gönder", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
@@ -599,7 +599,7 @@ fun PatientHomeScreen(
                                     onClick = { historyFilter = filter },
                                     label = { Text(filter, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
                                     colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = PrimaryNavy,
+                                        selectedContainerColor = ButtonNavy,
                                         selectedLabelColor = Color.White,
                                         containerColor = GlassSurfaceColor,
                                         labelColor = PrimaryNavy

@@ -84,7 +84,6 @@ fun LoginScreen(
         }
     }
 
-
     GlassBackdrop {
         Scaffold(
             topBar = {
@@ -106,7 +105,7 @@ fun LoginScreen(
                                     modifier = Modifier
                                         .size(32.dp)
                                         .clip(RoundedCornerShape(8.dp))
-                                        .background(PrimaryNavy),
+                                        .background(ButtonNavy),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     MedicalCrossIcon(tint = Color.White, modifier = Modifier.size(18.dp))
@@ -147,7 +146,7 @@ fun LoginScreen(
                         Button(
                             onClick = { focusManager.clearFocus(); errorMessage = null; infoMessage = null; selectedRole = "patient" },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (selectedRole == "patient") PrimaryNavy else Color.Transparent,
+                                containerColor = if (selectedRole == "patient") ButtonNavy else Color.Transparent,
                                 contentColor = if (selectedRole == "patient") Color.White else OnSurfaceVariant
                             ),
                             shape = RoundedCornerShape(10.dp),
@@ -158,7 +157,7 @@ fun LoginScreen(
                         Button(
                             onClick = { focusManager.clearFocus(); errorMessage = null; infoMessage = null; selectedRole = "doctor" },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (selectedRole == "doctor") PrimaryNavy else Color.Transparent,
+                                containerColor = if (selectedRole == "doctor") ButtonNavy else Color.Transparent,
                                 contentColor = if (selectedRole == "doctor") Color.White else OnSurfaceVariant
                             ),
                             shape = RoundedCornerShape(10.dp),
@@ -249,7 +248,7 @@ fun LoginScreen(
                                 }
                             },
                             shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
+                            colors = ButtonDefaults.buttonColors(containerColor = ButtonNavy),
                             modifier = Modifier.fillMaxWidth().height(50.dp),
                             enabled = !isLoading
                         ) {

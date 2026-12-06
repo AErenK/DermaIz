@@ -145,7 +145,7 @@ fun ImageSelectionScreen(
                         cameraLauncher()
                     },
                     shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
+                    colors = ButtonDefaults.buttonColors(containerColor = ButtonNavy),
                     modifier = Modifier.fillMaxWidth().height(54.dp)
                 ) {
                     Text("Kamera ile Çek", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
