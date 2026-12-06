@@ -216,3 +216,139 @@ extension UIImage {
         return targetImage.jpegData(compressionQuality: quality)
     }
 }
+
+enum DermaHaptics {
+    static func light() {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    }
+
+    static func success() {
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+    }
+
+    static func error() {
+        UINotificationFeedbackGenerator().notificationOccurred(.error)
+    }
+}
+
+struct CropImageWrapper: Identifiable {
+    let id = UUID()
+    let image: UIImage
+}
+
+struct ImageCropSheet: View {
+    let image: UIImage
+    let onCropped: (UIImage) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var scale: CGFloat = 1.0
+    @State private var lastScale: CGFloat = 1.0
+    @State private var offset: CGSize = .zero
+    @State private var lastOffset: CGSize = .zero
+
+    var body: some View {
+        NavigationStack {
+            GeometryReader { geo in
+                let cropSize = min(geo.size.width - 40, 320)
+                ZStack {
+                    Color.black.ignoresSafeArea()
+
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: cropSize, height: cropSize)
+                        .scaleEffect(scale)
+                        .offset(offset)
+                        .frame(width: cropSize, height: cropSize)
+                        .clipped()
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .stroke(DermaColors.secondaryAzure, lineWidth: 2.5)
+                        )
+                        .contentShape(Rectangle())
+                        .gesture(
+                            SimultaneousGesture(
+                                DragGesture()
+                                    .onChanged { val in
+                                        offset = CGSize(
+                                            width: lastOffset.width + val.translation.width,
+                                            height: lastOffset.height + val.translation.height
+                                        )
+                                    }
+                                    .onEnded { _ in lastOffset = offset },
+                                MagnificationGesture()
+                                    .onChanged { val in
+                                        scale = max(1.0, min(5.0, lastScale * val))
+                                    }
+                                    .onEnded { _ in lastScale = scale }
+                            )
+                        )
+
+                    VStack {
+                        Text("Lezyonu karenin içine yakınlaştırın")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(.ultraThinMaterial, in: Capsule())
+                            .padding(.top, 16)
+                        Spacer()
+                        HStack(spacing: 12) {
+                            Button("Sıfırla") {
+                                withAnimation {
+                                    scale = 1.0
+                                    lastScale = 1.0
+                                    offset = .zero
+                                    lastOffset = .zero
+                                }
+                            }
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 46)
+                            .background(Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 12))
+                            .foregroundStyle(.white)
+
+                            Button("Kırp ve Kullan") {
+                                DermaHaptics.light()
+                                let cropped = renderCroppedImage(cropSize: cropSize)
+                                onCropped(cropped)
+                                dismiss()
+                            }
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 46)
+                            .background(DermaColors.secondaryAzure, in: RoundedRectangle(cornerRadius: 12))
+                            .foregroundStyle(.white)
+                        }
+                        .padding(20)
+                    }
+                }
+                .frame(width: geo.size.width, height: geo.size.height)
+            }
+            .navigationTitle("Lezyonu Odakla")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("İptal") { dismiss() }
+                        .foregroundStyle(.white)
+                }
+            }
+        }
+    }
+
+    private func renderCroppedImage(cropSize: CGFloat) -> UIImage {
+        let outputSide: CGFloat = 1024
+        let ratio = outputSide / cropSize
+        let imgSize = image.size
+        let fillScale = max(cropSize / imgSize.width, cropSize / imgSize.height)
+        let drawWidth = imgSize.width * fillScale * scale * ratio
+        let drawHeight = imgSize.height * fillScale * scale * ratio
+        let drawX = (outputSide - drawWidth) / 2.0 + offset.width * ratio
+        let drawY = (outputSide - drawHeight) / 2.0 + offset.height * ratio
+
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: outputSide, height: outputSide))
+        return renderer.image { _ in
+            image.draw(in: CGRect(x: drawX, y: drawY, width: drawWidth, height: drawHeight))
+        }
+    }
+}

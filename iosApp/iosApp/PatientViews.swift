@@ -241,40 +241,48 @@ struct PatientTabView: View {
                 } else {
                     ForEach(records, id: \.id) { item in
                         let info = IosDermaBridge.shared.getPatientExplanation(code: item.hasAiResult ? item.aiPrediction : nil)
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack {
-                                Text(info.title)
-                                    .font(.subheadline.weight(.bold))
-                                    .foregroundStyle(DermaColors.primaryNavy)
-                                Spacer()
-                                PriorityBadge(priority: item.doctorPriority.isEmpty ? item.systemPriority : item.doctorPriority)
-                            }
-                            if !item.doctorName.isEmpty {
-                                Label("\(item.doctorName) (\(item.hospitalName))", systemImage: "building.2")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                            Text(info.plainExplanation)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                            HStack {
-                                Text(item.status == "reviewed" ? "Hekim İnceledi" : "Değerlendirme Bekliyor")
-                                    .font(.caption2.weight(.semibold))
-                                    .foregroundStyle(item.status == "reviewed" ? DermaColors.success : DermaColors.warning)
-                                Spacer()
-                                if !item.bodyLocation.isEmpty {
-                                    Text(item.bodyLocation).font(.caption2).foregroundStyle(.tertiary)
+                        NavigationLink {
+                            PatientRecordDetailView(record: item)
+                        } label: {
+                            HStack(alignment: .top, spacing: 12) {
+                                AsyncImage(url: URL(string: item.imageUrl)) { phase in
+                                    if let img = phase.image {
+                                        img.resizable().scaledToFill()
+                                    } else {
+                                        Color.gray.opacity(0.15)
+                                    }
+                                }
+                                .frame(width: 56, height: 56)
+                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+                                VStack(alignment: .leading, spacing: 6) {
+                                    HStack {
+                                        Text(info.title)
+                                            .font(.subheadline.weight(.bold))
+                                            .foregroundStyle(DermaColors.primaryNavy)
+                                            .lineLimit(2)
+                                        Spacer()
+                                        PriorityBadge(priority: item.doctorPriority.isEmpty ? item.systemPriority : item.doctorPriority)
+                                    }
+                                    if !item.doctorName.isEmpty {
+                                        Label("\(item.doctorName) (\(item.hospitalName))", systemImage: "building.2")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(1)
+                                    }
+                                    HStack {
+                                        Text(item.status == "reviewed" ? "Hekim İnceledi" : "Değerlendirme Bekliyor")
+                                            .font(.caption2.weight(.semibold))
+                                            .foregroundStyle(item.status == "reviewed" ? DermaColors.success : DermaColors.warning)
+                                        Spacer()
+                                        if !item.bodyLocation.isEmpty {
+                                            Text(item.bodyLocation).font(.caption2).foregroundStyle(.tertiary)
+                                        }
+                                    }
                                 }
                             }
-                            if !item.doctorNotes.isEmpty {
-                                Text("Hekim Notu: \(item.doctorNotes)")
-                                    .font(.caption)
-                                    .padding(8)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .background(DermaColors.secondaryAzure.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
-                            }
+                            .padding(.vertical, 4)
                         }
-                        .padding(.vertical, 4)
                     }
                 }
             }
@@ -381,6 +389,7 @@ struct AnalysisFlowSheet: View {
 
     @State private var step = 1
     @State private var selectedUIImage: UIImage?
+    @State private var rawImageForCrop: UIImage?
     @State private var pickerItem: PhotosPickerItem?
     @State private var showCamera = false
 
@@ -488,16 +497,30 @@ struct AnalysisFlowSheet: View {
                     Task {
                         if let data = try? await newItem?.loadTransferable(type: Data.self),
                            let uiImg = UIImage(data: data) {
-                            selectedUIImage = uiImg
+                            rawImageForCrop = uiImg
                         }
                     }
                 }
 
                 if selectedUIImage != nil {
                     Button {
+                        if let current = selectedUIImage {
+                            rawImageForCrop = current
+                        }
+                    } label: {
+                        Label("Lezyonu Kırp / Yakınlaştır", systemImage: "crop")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 44)
+                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                            .foregroundStyle(DermaColors.secondaryAzure)
+                    }
+
+                    Button {
+                        DermaHaptics.light()
                         step = 2
                     } label: {
-                        Text("Devam Et")
+                        Text("Klinik Bilgilere Geç →")
                             .font(.headline)
                             .frame(maxWidth: .infinity)
                             .frame(height: 50)
@@ -506,14 +529,34 @@ struct AnalysisFlowSheet: View {
                     }
                 }
 
+                GlassCard(cornerRadius: 16) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label("Net Çekim İpuçları", systemImage: "sparkles")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(DermaColors.secondaryAzure)
+                        Text("• Doğal ışıkta, 10–15 cm mesafeden odaklayın.\n• Flaş yansımasından ve gölgeden kaçının.")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
                 Spacer()
             }
             .padding(20)
             .fullScreenCover(isPresented: $showCamera) {
                 CameraImagePicker { img in
-                    if let img { selectedUIImage = img }
+                    if let img { rawImageForCrop = img }
                 }
                 .ignoresSafeArea()
+            }
+            .fullScreenCover(item: Binding(
+                get: { rawImageForCrop.map { CropImageWrapper(image: $0) } },
+                set: { if $0 == nil { rawImageForCrop = nil } }
+            )) { wrapper in
+                ImageCropSheet(image: wrapper.image) { cropped in
+                    selectedUIImage = cropped
+                }
             }
         }
     }
@@ -686,13 +729,95 @@ struct AnalysisFlowSheet: View {
             changes: changesStr,
             onSuccess: { res in
                 isSubmitting = false
+                DermaHaptics.success()
                 outcome = res
                 step = 3
             },
             onError: { err in
                 isSubmitting = false
+                DermaHaptics.error()
                 errorMessage = err
             }
         )
+    }
+}
+
+struct PatientRecordDetailView: View {
+    let record: IosLesionItem
+
+    var body: some View {
+        let info = IosDermaBridge.shared.getPatientExplanation(code: record.hasAiResult ? record.aiPrediction : nil)
+        DermaBackdrop {
+            ScrollView {
+                VStack(spacing: 16) {
+                    GlassCard {
+                        VStack(alignment: .leading, spacing: 12) {
+                            AsyncImage(url: URL(string: record.imageUrl)) { phase in
+                                if let img = phase.image {
+                                    img.resizable().scaledToFill()
+                                } else {
+                                    ProgressView()
+                                }
+                            }
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 220)
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+                            HStack {
+                                Text(info.title)
+                                    .font(.headline)
+                                    .foregroundStyle(DermaColors.primaryNavy)
+                                Spacer()
+                                PriorityBadge(priority: record.doctorPriority.isEmpty ? record.systemPriority : record.doctorPriority)
+                            }
+
+                            Text(info.plainExplanation)
+                                .font(.subheadline)
+                                .foregroundStyle(.primary)
+                            Text(info.whatToWatchFor)
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+
+                    GlassCard {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Klinik Özet")
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(DermaColors.primaryNavy)
+                            if !record.doctorName.isEmpty {
+                                LabeledContent("Atanan Hekim", value: record.doctorName)
+                                LabeledContent("Hastane", value: record.hospitalName)
+                            }
+                            LabeledContent("Bölge", value: record.bodyLocation.isEmpty ? "-" : record.bodyLocation)
+                            LabeledContent("Süre", value: record.duration)
+                            LabeledContent("Durum", value: record.status == "reviewed" ? "Hekim İnceledi" : "Değerlendirme Bekliyor")
+                            if !record.doctorNotes.isEmpty {
+                                Divider()
+                                Text("Hekim Notu")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(DermaColors.secondaryAzure)
+                                Text(record.doctorNotes)
+                                    .font(.subheadline)
+                            }
+                        }
+                    }
+
+                    if let url = URL(string: "https://www.mhrs.gov.tr") {
+                        Link(destination: url) {
+                            Label("MHRS Randevu Portalına Git", systemImage: "calendar.badge.plus")
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 50)
+                                .background(DermaColors.secondaryAzure, in: RoundedRectangle(cornerRadius: 14))
+                                .foregroundStyle(.white)
+                        }
+                    }
+                }
+                .padding(16)
+            }
+        }
+        .navigationTitle("Analiz Detayı")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

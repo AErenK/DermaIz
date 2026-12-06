@@ -466,11 +466,13 @@ struct DoctorCaseDetailView: View {
             notes: doctorNotes,
             onSuccess: {
                 isSaving = false
+                DermaHaptics.success()
                 onSaved()
                 dismiss()
             },
             onError: { err in
                 isSaving = false
+                DermaHaptics.error()
                 saveError = err
             }
         )
