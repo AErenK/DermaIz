@@ -16,7 +16,7 @@ object Supabase {
         install(Auth) {
             scheme = "com.dermaiz.app"
             host = "login-callback"
-            alwaysAutoRefresh = false
+            alwaysAutoRefresh = true
         }
         install(Postgrest)
         install(Storage)

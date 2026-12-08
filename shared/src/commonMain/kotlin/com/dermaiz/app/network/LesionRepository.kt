@@ -2,6 +2,7 @@ package com.dermaiz.app.network
 
 import com.dermaiz.app.model.DoctorProfile
 import com.dermaiz.app.model.LesionRecord
+import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Order
 import io.github.jan.supabase.storage.storage
@@ -12,24 +13,45 @@ object LesionRepository {
     private const val DOCTORS_TABLE = "doctors"
     private const val BUCKET_NAME = "lesion-images"
 
-    suspend fun uploadLesionImage(bytes: ByteArray, patientId: String): String {
+    private suspend fun <T> withFreshAuth(block: suspend () -> T): T {
+        return try {
+            block()
+        } catch (e: Exception) {
+            val msg = e.message.orEmpty()
+            val isAuthExpired = msg.contains("exp", ignoreCase = true) ||
+                msg.contains("Unauthorized", ignoreCase = true) ||
+                msg.contains("JWT", ignoreCase = true)
+            if (isAuthExpired) {
+                try {
+                    Supabase.client.auth.refreshCurrentSession()
+                } catch (_: Exception) {
+                    throw IllegalStateException("Oturum süreniz doldu. Lütfen çıkış yapıp tekrar giriş yapın.")
+                }
+                block()
+            } else {
+                throw e
+            }
+        }
+    }
+
+    suspend fun uploadLesionImage(bytes: ByteArray, patientId: String): String = withFreshAuth {
         val randomSuffix = Random.nextInt(100000, 999999)
         val filePath = "$patientId/lesion_$randomSuffix.jpg"
         val bucket = Supabase.client.storage.from(BUCKET_NAME)
         bucket.upload(filePath, bytes) {
             upsert = false
         }
-        return bucket.publicUrl(filePath)
+        bucket.publicUrl(filePath)
     }
 
-    suspend fun uploadGradcamImage(bytes: ByteArray, patientId: String): String {
+    suspend fun uploadGradcamImage(bytes: ByteArray, patientId: String): String = withFreshAuth {
         val randomSuffix = Random.nextInt(100000, 999999)
         val filePath = "$patientId/gradcam_$randomSuffix.png"
         val bucket = Supabase.client.storage.from(BUCKET_NAME)
         bucket.upload(filePath, bytes) {
             upsert = false
         }
-        return bucket.publicUrl(filePath)
+        bucket.publicUrl(filePath)
     }
 
     suspend fun getDoctors(): List<DoctorProfile> {
@@ -79,12 +101,12 @@ object LesionRepository {
         }
     }
 
-    suspend fun createRecord(record: LesionRecord) {
+    suspend fun createRecord(record: LesionRecord): Unit = withFreshAuth {
         Supabase.client.from(TABLE_NAME).insert(record)
     }
 
-    suspend fun getPatientRecords(patientId: String): List<LesionRecord> {
-        return Supabase.client.from(TABLE_NAME)
+    suspend fun getPatientRecords(patientId: String): List<LesionRecord> = withFreshAuth {
+        Supabase.client.from(TABLE_NAME)
             .select {
                 filter {
                     eq("patient_id", patientId)
@@ -96,21 +118,23 @@ object LesionRepository {
 
     suspend fun getAllRecordsForDoctor(doctorUserId: String? = null): List<LesionRecord> {
         if (doctorUserId == null) return emptyList()
-        return Supabase.client.from(TABLE_NAME)
-            .select {
-                filter {
-                    eq("doctor_id", doctorUserId)
+        return withFreshAuth {
+            Supabase.client.from(TABLE_NAME)
+                .select {
+                    filter {
+                        eq("doctor_id", doctorUserId)
+                    }
+                    order("created_at", Order.DESCENDING)
                 }
-                order("created_at", Order.DESCENDING)
-            }
-            .decodeList<LesionRecord>()
+                .decodeList<LesionRecord>()
+        }
     }
 
     suspend fun updateDoctorEvaluation(
         recordId: String,
         priority: String,
         notes: String
-    ) {
+    ): Unit = withFreshAuth {
         Supabase.client.from(TABLE_NAME).update(
             {
                 set("doctor_priority", priority)
