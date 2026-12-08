@@ -1022,7 +1022,7 @@ fun PatientHomeScreen(
                                 }
                                 HorizontalDivider(color = BorderSubtle.copy(alpha = 0.6f))
                                 Text("Toplam Analiz: ${records.size} • İncelenen: $reviewedCount", fontSize = 12.sp, color = OnSurfaceVariant)
-                                Text("AI Altyapısı: EfficientNet-B2 (260×260) • T=1.5 + TTA + Grad-CAM", fontSize = 12.sp, color = OnSurfaceVariant)
+                                Text("AI Altyapısı: EfficientNet-B2 (260×260 • 13 Sınıf) • T=1.5 + TTA + Grad-CAM", fontSize = 12.sp, color = OnSurfaceVariant)
                                 OutlinedButton(
                                     onClick = {
                                         scope.launch {

@@ -437,6 +437,36 @@ fun patientFriendlyClassInfo(code: String?): PatientClassExplanation {
             plainExplanation = "Görüntü, renk ve sınır yapısı açısından cildiye uzmanı tarafından öncelikli olarak görülmesi gereken riskli bir cilt lekesine benzemektedir.",
             whatToWatchFor = "Kesin tanı yalnızca doktor muayenesiyle konur; en kısa sürede Dermatoloji uzmanına muayene olmanız önerilir."
         )
+        "acne" -> PatientClassExplanation(
+            title = "Akne / Sivilce Benzeri Görünüm",
+            plainExplanation = "Görüntü, kıl kökü ve yağ bezi kaynaklı iltihaplı sivilce veya komedon (akne) görünümüne benzemektedir.",
+            whatToWatchFor = "Sıkma veya tahriş etmekten kaçının; yaygın, ağrılı veya iz bırakan aknelerde dermatoloji desteği alabilirsiniz."
+        )
+        "eczema" -> PatientClassExplanation(
+            title = "Egzama / Tahriş Benzeri Cilt Bulgusu",
+            plainExplanation = "Görüntü, kızarıklık, kuruluk veya kaşıntı ile seyreden egzama (dermatit) grubu yüzeysel cilt hassasiyetine benzemektedir.",
+            whatToWatchFor = "Şiddetli kaşıntı, sulanma veya yayılma varsa uygun nemlendirici ve tedavi planı için hekim muayenesi önerilir."
+        )
+        "infectious" -> PatientClassExplanation(
+            title = "Enfeksiyöz / Mantar Benzeri Cilt Bulgusu",
+            plainExplanation = "Görüntü, mantar veya yüzeysel bakteri/virüs kaynaklı bulaşıcı olabilen bir cilt reaksiyonuna benzemektedir.",
+            whatToWatchFor = "Ortak havlu/kişisel eşya kullanımından kaçının; doğru krem veya tedavi için cildiye muayenesi önemlidir."
+        )
+        "psoriasis" -> PatientClassExplanation(
+            title = "Sedef / Pullu Plak Benzeri Cilt Görünümü",
+            plainExplanation = "Görüntü, sınırları belirgin kızarıklık ve gümüşi/beyaz kepeklenme ile görülebilen sedef (psoriasis) benzeri plaklara benzemektedir.",
+            whatToWatchFor = "Kronik ve tekrarlayıcı olabildiğinden, uzun süreli bakım planı için dermatoloji uzmanına danışmanız önerilir."
+        )
+        "warts" -> PatientClassExplanation(
+            title = "Siğil (Verruka) Benzeri Cilt Oluşumu",
+            plainExplanation = "Görüntü, genellikle iyi huylu olup viral kökenli olabilen pürüzlü yüzeyli siğil (verruka) görünümüne benzemektedir.",
+            whatToWatchFor = "Koparmayın veya kesmeyin; yayılma ya da ağrı varsa dermatoloji polikliniğinde uygun yöntemle tedavi edilebilir."
+        )
+        "normal" -> PatientClassExplanation(
+            title = "Belirgin Lezyon Saptanmayan Normal Cilt",
+            plainExplanation = "Gönderdiğiniz görüntüde belirgin bir tümöral veya iltihaplı cilt lezyonu bulgusu ön plana çıkmamıştır.",
+            whatToWatchFor = "Fotoğraf uzak/bulanık ise lezyonu daha yakından çekebilir veya şikâyetiniz sürüyorsa hekim görüşü alabilirsiniz."
+        )
         else -> PatientClassExplanation(
             title = "Belirtilerinize Göre Ön Değerlendirme",
             plainExplanation = "Yapay zekâ görüntü analizi bu kayıt için eklenemediğinden ön değerlendirme yalnızca bildirdiğiniz şikâyet ve risk faktörlerine göre yapılmıştır.",
@@ -454,6 +484,12 @@ fun lesionClassDisplayName(code: String?): String {
         "df" -> "Dermatofibrom (df)"
         "nv" -> "Melanositik Nevüs / Ben (nv)"
         "vasc" -> "Vasküler Lezyon (vasc)"
+        "acne" -> "Akne / Sivilce (acne)"
+        "eczema" -> "Egzama / Dermatit (eczema)"
+        "infectious" -> "Enfeksiyöz / Mantar Lezyonu (infectious)"
+        "psoriasis" -> "Psoriasis / Sedef (psoriasis)"
+        "warts" -> "Verruka / Siğil (warts)"
+        "normal" -> "Normal Cilt Görünümü (normal)"
         else -> code ?: "Belirsiz"
     }
 }
@@ -467,6 +503,12 @@ fun lesionClinicalSummary(code: String?): String {
         "df" -> "Dermal yerleşimli, çoğunlukla iyi huylu sert nodüler lezyon. Klinik muayene ile doğrulanır."
         "nv" -> "İyi huylu melanositik ben grubu. ABCDE kriterleri açısından değişim göstermediği sürece düzenli gözlem yeterlidir."
         "vasc" -> "Anjiyom veya hemanjiyom gibi damarsal kökenli lezyon grubu. Kanama veya hızlı büyüme durumunda değerlendirilmelidir."
+        "acne" -> "Pilosebase ünite kaynaklı inflamatuar/komedonal akne bulgusu. Şiddetine göre topikal veya sistemik dermatolojik tedavi planlanır."
+        "eczema" -> "Kızarıklık, kuruluk ve kaşıntı ile karakterize dermatit/egzama grubu. Tetikleyicilerden kaçınma ve bariyer onarımı önemlidir."
+        "infectious" -> "Mantar, bakteriyel veya viral yüzeysel deri enfeksiyonu şüphesi. Klinik muayene ile etken hedefli tedavi önerilir."
+        "psoriasis" -> "Keskin sınırlı eritemli skuamlı plaklar ile seyreden kronik inflamatuar dermatoz şüphesi."
+        "warts" -> "HPV ilişkili benign epidermal proliferasyon (verruka). Yayılım ve travmaya karşı klinik değerlendirme önerilir."
+        "normal" -> "Belirgin patolojik cilt lezyonu izlenmeyen sağlıklı/normal cilt görünümü. Şikâyet devam ederse yakın plan çekim önerilir."
         else -> "Kesin tanı klinik ve dermoskopik hekim muayenesi ile konur."
     }
 }

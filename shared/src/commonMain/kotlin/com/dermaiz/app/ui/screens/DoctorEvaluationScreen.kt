@@ -1084,7 +1084,7 @@ fun DoctorEvaluationScreen(
                             GlassCard(modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Text("Model & Klinik Karar Destek Altyapısı", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryNavy)
-                                    Text("• Mimari: EfficientNet-B2 (260×260 • Hibrit)", fontSize = 12.sp, color = OnSurfaceVariant)
+                                    Text("• Mimari: EfficientNet-B2 (260×260 • Hibrit v3 • 13 Sınıf)", fontSize = 12.sp, color = OnSurfaceVariant)
                                     Text("• Kalibrasyon: Temperature Scaling (T=1.5) + 4-Yönlü TTA", fontSize = 12.sp, color = OnSurfaceVariant)
                                     Text("• Ön İşleme: OpenCV bulanıklık ve parlaklık filtresi", fontSize = 12.sp, color = OnSurfaceVariant)
                                     Text("• Açıklanabilirlik: Grad-CAM odak ısı haritası", fontSize = 12.sp, color = OnSurfaceVariant)
