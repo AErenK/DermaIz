@@ -1,5 +1,6 @@
 import SwiftUI
 import PhotosUI
+import UserNotifications
 import Shared
 
 // MARK: - iOS Liquid Glass Design System
@@ -175,9 +176,43 @@ struct CameraImagePicker: UIViewControllerRepresentable {
 
     func makeUIViewController(context: Context) -> UIImagePickerController {
         let picker = UIImagePickerController()
-        picker.sourceType = UIImagePickerController.isSourceTypeAvailable(.camera) ? .camera : .photoLibrary
+        let useCamera = UIImagePickerController.isSourceTypeAvailable(.camera)
+        picker.sourceType = useCamera ? .camera : .photoLibrary
         picker.delegate = context.coordinator
+        if useCamera {
+            picker.cameraOverlayView = makeLesionReticleOverlay()
+        }
         return picker
+    }
+
+    private func makeLesionReticleOverlay() -> UIView {
+        let bounds = UIScreen.main.bounds
+        let container = UIView(frame: bounds)
+        container.isUserInteractionEnabled = false
+        container.backgroundColor = .clear
+
+        let ringDiameter: CGFloat = min(bounds.width, bounds.height) * 0.56
+        let ringFrame = CGRect(x: (bounds.width - ringDiameter) / 2, y: (bounds.height - ringDiameter) / 2 - 20, width: ringDiameter, height: ringDiameter)
+        let ringLayer = CAShapeLayer()
+        ringLayer.path = UIBezierPath(ovalIn: ringFrame).cgPath
+        ringLayer.fillColor = UIColor.clear.cgColor
+        ringLayer.strokeColor = UIColor(red: 56/255, green: 189/255, blue: 248/255, alpha: 0.92).cgColor
+        ringLayer.lineWidth = 2.5
+        ringLayer.lineDashPattern = [8, 6]
+        container.layer.addSublayer(ringLayer)
+
+        let label = UILabel()
+        label.text = "  Lezyonu daire içine alın • 10–15 cm  "
+        label.font = .systemFont(ofSize: 13, weight: .semibold)
+        label.textColor = .white
+        label.backgroundColor = UIColor.black.withAlphaComponent(0.62)
+        label.layer.cornerRadius = 14
+        label.layer.masksToBounds = true
+        label.textAlignment = .center
+        label.sizeToFit()
+        label.frame = CGRect(x: (bounds.width - label.frame.width - 12) / 2, y: ringFrame.minY - 40, width: label.frame.width + 12, height: 28)
+        container.addSubview(label)
+        return container
     }
 
     func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {}
@@ -349,6 +384,74 @@ struct ImageCropSheet: View {
         let renderer = UIGraphicsImageRenderer(size: CGSize(width: outputSide, height: outputSide))
         return renderer.image { _ in
             image.draw(in: CGRect(x: drawX, y: drawY, width: drawWidth, height: drawHeight))
+        }
+    }
+}
+
+enum DermaPdfExporter {
+    static func createSummaryPdf(
+        title: String,
+        bodyLocation: String,
+        duration: String,
+        priority: String,
+        statusText: String,
+        explanation: String,
+        doctorName: String,
+        doctorNotes: String
+    ) -> URL? {
+        let pageRect = CGRect(x: 0, y: 0, width: 595.2, height: 841.8)
+        let renderer = UIGraphicsPDFRenderer(bounds: pageRect)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("DermaIz_On_Degerlendirme.pdf")
+
+        let lines = [
+            ("Dermaİz Klinik Ön Değerlendirme Özeti", UIFont.boldSystemFont(ofSize: 20), UIColor(red: 15/255, green: 23/255, blue: 42/255, alpha: 1)),
+            ("Oluşturma Tarihi: \(DateFormatter.localizedString(from: Date(), dateStyle: .medium, timeStyle: .short))", UIFont.systemFont(ofSize: 11), UIColor.darkGray),
+            ("Ön Değerlendirme: \(title)", UIFont.boldSystemFont(ofSize: 14), UIColor(red: 2/255, green: 132/255, blue: 199/255, alpha: 1)),
+            ("Triyaj Önceliği: \(priority)  |  Durum: \(statusText)", UIFont.boldSystemFont(ofSize: 12), UIColor.black),
+            ("Vücut Bölgesi: \(bodyLocation.isEmpty ? "-" : bodyLocation)  |  Süre: \(duration)", UIFont.systemFont(ofSize: 12), UIColor.black),
+            ("Atanan Hekim: \(doctorName.isEmpty ? "Genel Triyaj Havuzu" : doctorName)", UIFont.systemFont(ofSize: 12), UIColor.black),
+            ("Açıklama:\n\(explanation)", UIFont.systemFont(ofSize: 12), UIColor.darkGray),
+            ("Hekim Notu:\n\(doctorNotes.isEmpty ? "Henüz hekim notu eklenmedi." : doctorNotes)", UIFont.systemFont(ofSize: 12), UIColor.black),
+            ("Yasal & Klinik Uyarı: Bu belge bir teletriyaj ve ön değerlendirme destek çıktısıdır; kesin tıbbi tanı yerine geçmez.", UIFont.italicSystemFont(ofSize: 10), UIColor.gray)
+        ]
+
+        do {
+            try renderer.writePDF(to: url) { ctx in
+                ctx.beginPage()
+                var y: CGFloat = 48
+                for (text, font, color) in lines {
+                    let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: color]
+                    let maxRect = CGRect(x: 44, y: y, width: pageRect.width - 88, height: 220)
+                    let bounding = (text as NSString).boundingRect(with: maxRect.size, options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: attrs, context: nil)
+                    (text as NSString).draw(in: CGRect(x: 44, y: y, width: pageRect.width - 88, height: bounding.height + 4), withAttributes: attrs)
+                    y += bounding.height + 16
+                }
+            }
+            return url
+        } catch {
+            return nil
+        }
+    }
+}
+
+enum DermaReminderScheduler {
+    static func scheduleFollowUpReminder(days: Int = 14, completion: @escaping (Bool) -> Void) {
+        let center = UNUserNotificationCenter.current()
+        center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
+            guard granted else {
+                DispatchQueue.main.async { completion(false) }
+                return
+            }
+            let content = UNMutableNotificationContent()
+            content.title = "Dermaİz Kontrol Zamanı"
+            content.body = "Lezyonunuzda boyut, renk veya şekil değişimi olup olmadığını kontrol etmek için yeni bir fotoğraf yükleyebilirsiniz."
+            content.sound = .default
+
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: TimeInterval(days * 86400), repeats: false)
+            let req = UNNotificationRequest(identifier: "dermaiz_followup_\(UUID().uuidString)", content: content, trigger: trigger)
+            center.add(req) { err in
+                DispatchQueue.main.async { completion(err == nil) }
+            }
         }
     }
 }

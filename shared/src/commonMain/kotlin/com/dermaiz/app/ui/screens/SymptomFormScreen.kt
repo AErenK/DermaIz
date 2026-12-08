@@ -22,6 +22,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dermaiz.app.model.DoctorProfile
+import com.dermaiz.app.model.LesionRecord
 import com.dermaiz.app.network.LesionRepository
 import com.dermaiz.app.network.Supabase
 import io.github.jan.supabase.auth.auth
@@ -68,6 +69,10 @@ fun SymptomFormScreen(
     var cityFilter by remember(patientCity) { mutableStateOf(if (patientCity.isNotBlank()) patientCity else "Tümü") }
     var doctorSearch by remember { mutableStateOf("") }
 
+    var previousRecords by remember { mutableStateOf<List<LesionRecord>>(emptyList()) }
+    var isFollowUp by remember { mutableStateOf(false) }
+    var selectedFollowUp by remember { mutableStateOf<LesionRecord?>(null) }
+
     var selectedLocation by remember { mutableStateOf("") }
     var selectedDuration by remember { mutableStateOf("") }
     var hasBleeding by remember { mutableStateOf(false) }
@@ -87,16 +92,22 @@ fun SymptomFormScreen(
         if (selectedDoctor == null && sorted.isNotEmpty()) {
             selectedDoctor = sorted.first()
         }
+        val uid = Supabase.client.auth.currentUserOrNull()?.id
+        if (uid != null) {
+            previousRecords = try { LesionRepository.getPatientRecords(uid) } catch (_: Exception) { emptyList() }
+        }
     }
 
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    val combinedChanges = remember(selectedSymptoms, extraNotes) {
+    val combinedChanges = remember(selectedSymptoms, extraNotes, isFollowUp, selectedFollowUp) {
         val parts = selectedSymptoms.toMutableList()
         val trimmedNote = extraNotes.trim()
         if (trimmedNote.isNotEmpty()) parts.add(trimmedNote)
-        parts.joinToString(", ")
+        val base = parts.joinToString(", ").ifBlank { "Belirti belirtilmedi" }
+        val refId = selectedFollowUp?.id
+        if (isFollowUp && !refId.isNullOrBlank()) "$base [TakipRef:$refId]" else base
     }
 
     GlassBackdrop {
@@ -158,6 +169,78 @@ fun SymptomFormScreen(
                         fontSize = 13.sp,
                         color = OnSurfaceVariant
                     )
+                }
+
+                // -1. Başvuru Türü (Yeni Şikâyet / Önceki Kaydın Takibi)
+                if (previousRecords.isNotEmpty()) {
+                    GlassCard(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(
+                                text = "Başvuru Türü",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = PrimaryNavy
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf(false to "Yeni Şikâyet", true to "Önceki Kaydın Takibi").forEach { (flag, label) ->
+                                    val selected = isFollowUp == flag
+                                    FilterChip(
+                                        selected = selected,
+                                        onClick = {
+                                            isFollowUp = flag
+                                            if (flag && selectedFollowUp == null) {
+                                                val first = previousRecords.firstOrNull()
+                                                selectedFollowUp = first
+                                                val loc = first?.bodyLocation
+                                                if (!loc.isNullOrBlank() && bodyLocations.contains(loc)) {
+                                                    selectedLocation = loc
+                                                }
+                                            }
+                                        },
+                                        label = { Text(label, fontSize = 12.sp) },
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            selectedContainerColor = SecondaryAzure,
+                                            selectedLabelColor = Color.White,
+                                            containerColor = SurfaceBg,
+                                            labelColor = PrimaryNavy
+                                        ),
+                                        border = FilterChipDefaults.filterChipBorder(
+                                            enabled = true,
+                                            selected = selected,
+                                            borderColor = BorderSubtle,
+                                            selectedBorderColor = SecondaryAzure
+                                        )
+                                    )
+                                }
+                            }
+                            if (isFollowUp) {
+                                Text(
+                                    text = "Hangi önceki şikâyetinizin güncel halini gönderiyorsunuz?",
+                                    fontSize = 12.sp,
+                                    color = OnSurfaceVariant
+                                )
+                                previousRecords.forEach { rec ->
+                                    val isChosen = selectedFollowUp?.id == rec.id
+                                    DoctorChoiceRow(
+                                        title = lesionClassDisplayName(rec.aiPrediction),
+                                        subtitle = "${rec.bodyLocation ?: "Bölge belirtilmedi"} • Süre: ${rec.duration}",
+                                        badgeText = rec.systemPriority,
+                                        selected = isChosen,
+                                        onClick = {
+                                            selectedFollowUp = rec
+                                            val loc = rec.bodyLocation
+                                            if (!loc.isNullOrBlank() && bodyLocations.contains(loc)) {
+                                                selectedLocation = loc
+                                            }
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
 
                 // 0. Şehir Öncelikli Hastane ve Hekim Seçimi

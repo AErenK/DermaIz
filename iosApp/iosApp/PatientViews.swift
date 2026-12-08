@@ -41,7 +41,8 @@ struct PatientTabView: View {
             AnalysisFlowSheet(
                 doctors: doctors,
                 preselectedDoctor: preselectedDoctor,
-                patientCity: appState.session.city
+                patientCity: appState.session.city,
+                existingRecords: records
             )
         }
     }
@@ -242,7 +243,7 @@ struct PatientTabView: View {
                     ForEach(records, id: \.id) { item in
                         let info = IosDermaBridge.shared.getPatientExplanation(code: item.hasAiResult ? item.aiPrediction : nil)
                         NavigationLink {
-                            PatientRecordDetailView(record: item)
+                            PatientRecordDetailView(record: item, allRecords: records)
                         } label: {
                             HStack(alignment: .top, spacing: 12) {
                                 AsyncImage(url: URL(string: item.imageUrl)) { phase in
@@ -295,16 +296,27 @@ struct PatientTabView: View {
     @State private var profileMessage: String?
 
     private var profileTab: some View {
-        NavigationStack {
+        let totalCount = records.count
+        let reviewedCount = records.filter { $0.status == "reviewed" }.count
+        let highCount = records.filter { ($0.doctorPriority.isEmpty ? $0.systemPriority : $0.doctorPriority) == "Yüksek" }.count
+        let hp = appState.healthProfile
+
+        return NavigationStack {
             Form {
-                Section("Hasta Bilgileri") {
+                Section("Sağlık & Analiz Özeti") {
+                    HStack(spacing: 12) {
+                        miniStat("Toplam", "\(totalCount)", DermaColors.primaryNavy)
+                        miniStat("İncelenen", "\(reviewedCount)", DermaColors.success)
+                        miniStat("Yüksek Risk", "\(highCount)", DermaColors.danger)
+                    }
+                    .padding(.vertical, 4)
+                }
+
+                Section("Kişisel Bilgiler") {
                     LabeledContent("Ad Soyad", value: appState.session.fullName.isEmpty ? "-" : appState.session.fullName)
                     LabeledContent("E-Posta", value: appState.session.email)
                     LabeledContent("Yaş", value: appState.session.age.isEmpty ? "-" : appState.session.age)
                     LabeledContent("Cinsiyet", value: appState.session.gender.isEmpty ? "-" : appState.session.gender)
-                }
-
-                Section("Konum") {
                     Button {
                         showCitySheet = true
                     } label: {
@@ -321,12 +333,57 @@ struct PatientTabView: View {
                 }
 
                 Section {
+                    LabeledContent("Cilt Tipi", value: hp.skinType)
+                    LabeledContent("Güneş Maruziyeti", value: hp.sunExposure)
+                    LabeledContent("Güneş Koruyucu", value: hp.usesSunscreen ? "Düzenli kullanıyor" : "Düzenli değil")
+                    LabeledContent("Ailede Cilt Kanseri", value: hp.familySkinCancer ? "Var" : "Yok")
+                    LabeledContent("Geçmiş Ben Operasyonu", value: hp.previousLesionRemoval ? "Var" : "Yok")
+                    if !hp.chronicConditions.isEmpty {
+                        LabeledContent("Kronik Rahatsızlık", value: hp.chronicConditions)
+                    }
+                    if hp.bloodType != "Belirtilmedi" {
+                        LabeledContent("Kan Grubu", value: hp.bloodType)
+                    }
+                    if !hp.allergiesAndMeds.isEmpty {
+                        LabeledContent("Alerji / İlaçlar", value: hp.allergiesAndMeds)
+                    }
+                    if !hp.emergencyContact.isEmpty {
+                        LabeledContent("Acil İletişim", value: hp.emergencyContact)
+                    }
+
+                    NavigationLink {
+                        PatientHealthProfileEditorView()
+                    } label: {
+                        Label("Sağlık Bilgilerini Düzenle", systemImage: "heart.text.square.fill")
+                            .foregroundStyle(DermaColors.secondaryAzure)
+                            .fontWeight(.semibold)
+                    }
+                } header: {
+                    Text("Dermatolojik & Sağlık Profili")
+                }
+
+                Section("Görünüm & Ayarlar") {
+                    Picker("Tema", selection: $appState.themeMode) {
+                        ForEach(DermaThemeMode.allCases) { mode in
+                            Text(mode.title).tag(mode)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+
+                    NavigationLink {
+                        DermaSettingsView()
+                    } label: {
+                        Label("Tüm Ayarlar, Gizlilik & AI Altyapısı", systemImage: "gearshape.fill")
+                    }
+                }
+
+                Section {
                     Button("Çıkış Yap", role: .destructive) {
                         appState.signOut()
                     }
                 }
             }
-            .navigationTitle("Profil")
+            .navigationTitle("Sağlık Profili")
             .sheet(isPresented: $showCitySheet) {
                 CityPickerSheet(selectedCity: Binding(
                     get: { appState.session.city },
@@ -345,6 +402,20 @@ struct PatientTabView: View {
                 ))
             }
         }
+    }
+
+    private func miniStat(_ title: String, _ value: String, _ color: Color) -> some View {
+        VStack(spacing: 2) {
+            Text(value)
+                .font(.title3.bold())
+                .foregroundStyle(color)
+            Text(title)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 6)
+        .background(Color.gray.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
     private func loadAll() {
@@ -384,6 +455,7 @@ struct AnalysisFlowSheet: View {
     let doctors: [IosDoctorItem]
     let preselectedDoctor: IosDoctorItem?
     let patientCity: String
+    let existingRecords: [IosLesionItem]
 
     @Environment(\.dismiss) private var dismiss
 
@@ -392,6 +464,9 @@ struct AnalysisFlowSheet: View {
     @State private var rawImageForCrop: UIImage?
     @State private var pickerItem: PhotosPickerItem?
     @State private var showCamera = false
+
+    @State private var isFollowUp = false
+    @State private var selectedFollowUpId: String = ""
 
     @State private var selectedDoctorId: String = ""
     @State private var bodyLocation = "Baş / Yüz"
@@ -563,6 +638,67 @@ struct AnalysisFlowSheet: View {
 
     private var symptomStep: some View {
         Form {
+            if !existingRecords.isEmpty {
+                Section("Başvuru Türü") {
+                    Picker("Bu fotoğraf ne ile ilgili?", selection: $isFollowUp) {
+                        Text("Yeni Şikâyet").tag(false)
+                        Text("Önceki Kaydın Takibi").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .onChange(of: isFollowUp) { _, newVal in
+                        if newVal && selectedFollowUpId.isEmpty, let first = existingRecords.first {
+                            selectedFollowUpId = first.id
+                            if locations.contains(first.bodyLocation) {
+                                bodyLocation = first.bodyLocation
+                            }
+                        }
+                    }
+
+                    if isFollowUp {
+                        Text("Hangi önceki şikâyetinizin güncel halini gönderiyorsunuz?")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        ForEach(existingRecords, id: \.id) { rec in
+                            let info = IosDermaBridge.shared.getPatientExplanation(code: rec.hasAiResult ? rec.aiPrediction : nil)
+                            Button {
+                                selectedFollowUpId = rec.id
+                                if locations.contains(rec.bodyLocation) {
+                                    bodyLocation = rec.bodyLocation
+                                }
+                                DermaHaptics.light()
+                            } label: {
+                                HStack(spacing: 10) {
+                                    AsyncImage(url: URL(string: rec.imageUrl)) { phase in
+                                        if let img = phase.image {
+                                            img.resizable().scaledToFill()
+                                        } else {
+                                            Color.gray.opacity(0.15)
+                                        }
+                                    }
+                                    .frame(width: 44, height: 44)
+                                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(info.title)
+                                            .font(.caption.weight(.semibold))
+                                            .foregroundStyle(.primary)
+                                            .lineLimit(1)
+                                        Text("\(rec.bodyLocation.isEmpty ? "Bölge belirtilmedi" : rec.bodyLocation) • \(rec.duration)")
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
+                                    if selectedFollowUpId == rec.id {
+                                        Image(systemName: "checkmark.circle.fill")
+                                            .foregroundStyle(DermaColors.secondaryAzure)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             Section("Hekim Seçimi") {
                 if doctors.isEmpty {
                     Text("Kayıtlı hekim bulunamadı.").foregroundStyle(DermaColors.danger).font(.footnote)
@@ -712,7 +848,10 @@ struct AnalysisFlowSheet: View {
         var parts = Array(selectedChanges)
         let trimmedNote = extraNote.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmedNote.isEmpty { parts.append(trimmedNote) }
-        let changesStr = parts.isEmpty ? "Belirti belirtilmedi" : parts.joined(separator: ", ")
+        var changesStr = parts.isEmpty ? "Belirti belirtilmedi" : parts.joined(separator: ", ")
+        if isFollowUp && !selectedFollowUpId.isEmpty {
+            changesStr += " [TakipRef:\(selectedFollowUpId)]"
+        }
 
         isSubmitting = true
         errorMessage = nil
@@ -744,12 +883,50 @@ struct AnalysisFlowSheet: View {
 
 struct PatientRecordDetailView: View {
     let record: IosLesionItem
+    let allRecords: [IosLesionItem]
+
+    @EnvironmentObject var appState: DermaAppState
+    @State private var reminderStatus: String?
+
+    private var followUpParentId: String? {
+        guard let start = record.changes.range(of: "[TakipRef:"),
+              let end = record.changes[start.upperBound...].firstIndex(of: "]") else {
+            return nil
+        }
+        let id = String(record.changes[start.upperBound..<end]).trimmingCharacters(in: .whitespaces)
+        return id.isEmpty ? nil : id
+    }
 
     var body: some View {
         let info = IosDermaBridge.shared.getPatientExplanation(code: record.hasAiResult ? record.aiPrediction : nil)
+        let effectivePriority = record.doctorPriority.isEmpty ? record.systemPriority : record.doctorPriority
+        let pdfUrl = DermaPdfExporter.createSummaryPdf(
+            title: info.title,
+            bodyLocation: record.bodyLocation,
+            duration: record.duration,
+            priority: effectivePriority,
+            statusText: record.status == "reviewed" ? "Hekim İnceledi" : "Değerlendirme Bekliyor",
+            explanation: info.plainExplanation,
+            doctorName: record.doctorName,
+            doctorNotes: record.doctorNotes
+        )
+
         DermaBackdrop {
             ScrollView {
                 VStack(spacing: 16) {
+                    GlassCard {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Değerlendirme Süreci")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(DermaColors.primaryNavy)
+                            HStack(spacing: 8) {
+                                timelinePill("1. Kayıt Alındı", done: true)
+                                timelinePill("2. AI Ön Analiz", done: record.hasAiResult)
+                                timelinePill("3. Hekim İnceledi", done: record.status == "reviewed")
+                            }
+                        }
+                    }
+
                     GlassCard {
                         VStack(alignment: .leading, spacing: 12) {
                             AsyncImage(url: URL(string: record.imageUrl)) { phase in
@@ -768,7 +945,7 @@ struct PatientRecordDetailView: View {
                                     .font(.headline)
                                     .foregroundStyle(DermaColors.primaryNavy)
                                 Spacer()
-                                PriorityBadge(priority: record.doctorPriority.isEmpty ? record.systemPriority : record.doctorPriority)
+                                PriorityBadge(priority: effectivePriority)
                             }
 
                             Text(info.plainExplanation)
@@ -777,6 +954,34 @@ struct PatientRecordDetailView: View {
                             Text(info.whatToWatchFor)
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
+                        }
+                    }
+
+                    if let pid = followUpParentId, let previous = allRecords.first(where: { $0.id == pid && $0.id != record.id }) {
+                        GlassCard {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("Gelişim Zaman Çizelgesi")
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundStyle(DermaColors.primaryNavy)
+                                HStack(spacing: 12) {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text("Önceki (\(previous.duration))").font(.caption2).foregroundStyle(.secondary)
+                                        AsyncImage(url: URL(string: previous.imageUrl)) { ph in
+                                            if let im = ph.image { im.resizable().scaledToFill() } else { Color.gray.opacity(0.15) }
+                                        }
+                                        .frame(maxWidth: .infinity).frame(height: 120)
+                                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                                    }
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text("Güncel (\(record.duration))").font(.caption2).foregroundStyle(.secondary)
+                                        AsyncImage(url: URL(string: record.imageUrl)) { ph in
+                                            if let im = ph.image { im.resizable().scaledToFill() } else { Color.gray.opacity(0.15) }
+                                        }
+                                        .frame(maxWidth: .infinity).frame(height: 120)
+                                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                                    }
+                                }
+                            }
                         }
                     }
 
@@ -803,6 +1008,38 @@ struct PatientRecordDetailView: View {
                         }
                     }
 
+                    if let pdfUrl {
+                        ShareLink(item: pdfUrl) {
+                            Label("PDF Klinik Özet Raporu Paylaş", systemImage: "square.and.arrow.up")
+                                .font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 48)
+                                .background(DermaColors.buttonBg, in: RoundedRectangle(cornerRadius: 14))
+                                .foregroundStyle(.white)
+                        }
+                    }
+
+                    if appState.settings.remindersEnabled {
+                        Button {
+                            DermaReminderScheduler.scheduleFollowUpReminder(days: 14) { ok in
+                                reminderStatus = ok ? "14 gün sonrası için kontrol hatırlatıcısı kuruldu." : "Bildirim izni verilmedi."
+                                if ok && appState.settings.hapticsEnabled { DermaHaptics.success() }
+                            }
+                        } label: {
+                            Label("14 Gün Sonra Kontrol Hatırlat", systemImage: "bell.badge.fill")
+                                .font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 46)
+                                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+                                .overlay(RoundedRectangle(cornerRadius: 14).stroke(DermaColors.secondaryAzure.opacity(0.4)))
+                                .foregroundStyle(DermaColors.secondaryAzure)
+                        }
+                    }
+
+                    if let reminderStatus {
+                        Text(reminderStatus).font(.caption).foregroundStyle(DermaColors.success)
+                    }
+
                     if let url = URL(string: "https://www.mhrs.gov.tr") {
                         Link(destination: url) {
                             Label("MHRS Randevu Portalına Git", systemImage: "calendar.badge.plus")
@@ -819,5 +1056,20 @@ struct PatientRecordDetailView: View {
         }
         .navigationTitle("Analiz Detayı")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func timelinePill(_ text: String, done: Bool) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: done ? "checkmark.circle.fill" : "clock")
+                .font(.caption2)
+            Text(text)
+                .font(.caption2.weight(.semibold))
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 6)
+        .padding(.horizontal, 6)
+        .background((done ? DermaColors.success : Color.gray).opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
+        .foregroundStyle(done ? DermaColors.success : .secondary)
     }
 }

@@ -21,8 +21,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.dermaiz.app.model.DoctorProfile
 import com.dermaiz.app.model.LesionRecord
+import com.dermaiz.app.network.AnalysisApiClient
 import com.dermaiz.app.network.LesionRepository
 import com.dermaiz.app.network.Supabase
 import com.dermaiz.app.toImageBitmap
@@ -418,7 +420,7 @@ fun PatientHomeScreen(
                                     Text("Tümünü Gör →", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = SecondaryAzure)
                                 }
                             }
-                            PatientRecordCard(records.first())
+                            PatientRecordCard(records.first(), records)
                         }
                     }
 
@@ -655,7 +657,7 @@ fun PatientHomeScreen(
                             }
                             else -> {
                                 filteredRecords.forEach { record ->
-                                    PatientRecordCard(record)
+                                    PatientRecordCard(record, records)
                                 }
                             }
                         }
@@ -754,21 +756,300 @@ fun PatientHomeScreen(
                             }
                         }
 
+                        // Dermatolojik & Sağlık Özgeçmişi
+                        var skinType by remember {
+                            mutableStateOf(
+                                try { currentUser?.userMetadata?.get("skin_type")?.jsonPrimitive?.content.orEmpty().ifBlank { "Tip III (Orta / Buğday)" } }
+                                catch (_: Exception) { "Tip III (Orta / Buğday)" }
+                            )
+                        }
+                        var sunExposure by remember {
+                            mutableStateOf(
+                                try { currentUser?.userMetadata?.get("sun_exposure")?.jsonPrimitive?.content.orEmpty().ifBlank { "Orta" } }
+                                catch (_: Exception) { "Orta" }
+                            )
+                        }
+                        var usesSunscreen by remember {
+                            mutableStateOf(
+                                try { currentUser?.userMetadata?.get("uses_sunscreen")?.jsonPrimitive?.content == "true" }
+                                catch (_: Exception) { false }
+                            )
+                        }
+                        var familySkinCancer by remember {
+                            mutableStateOf(
+                                try { currentUser?.userMetadata?.get("family_skin_cancer")?.jsonPrimitive?.content == "true" }
+                                catch (_: Exception) { false }
+                            )
+                        }
+                        var previousLesionRemoval by remember {
+                            mutableStateOf(
+                                try { currentUser?.userMetadata?.get("previous_lesion_removal")?.jsonPrimitive?.content == "true" }
+                                catch (_: Exception) { false }
+                            )
+                        }
+                        var bloodType by remember {
+                            mutableStateOf(
+                                try { currentUser?.userMetadata?.get("blood_type")?.jsonPrimitive?.content.orEmpty().ifBlank { "Belirtilmedi" } }
+                                catch (_: Exception) { "Belirtilmedi" }
+                            )
+                        }
+                        var emergencyContact by remember {
+                            mutableStateOf(
+                                try { currentUser?.userMetadata?.get("emergency_contact")?.jsonPrimitive?.content.orEmpty() }
+                                catch (_: Exception) { "" }
+                            )
+                        }
+                        var chronicConditions by remember {
+                            mutableStateOf(
+                                try { currentUser?.userMetadata?.get("chronic_conditions")?.jsonPrimitive?.content.orEmpty() }
+                                catch (_: Exception) { "" }
+                            )
+                        }
+                        var allergiesMeds by remember {
+                            mutableStateOf(
+                                try { currentUser?.userMetadata?.get("allergies_meds")?.jsonPrimitive?.content.orEmpty() }
+                                catch (_: Exception) { "" }
+                            )
+                        }
+                        var healthSaveMsg by remember { mutableStateOf<String?>(null) }
+                        var isSavingHealth by remember { mutableStateOf(false) }
+
                         GlassCard(modifier = Modifier.fillMaxWidth()) {
                             Column(
                                 modifier = Modifier.padding(18.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Text("Hesap Özeti", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryNavy)
-                                Text("Toplam Gönderilen Analiz: ${records.size}", fontSize = 13.sp, color = OnSurfaceVariant)
-                                Text("Hekim Tarafından İncelenen: $reviewedCount", fontSize = 13.sp, color = OnSurfaceVariant)
-                                HorizontalDivider(color = BorderSubtle.copy(alpha = 0.6f))
-                                Text("Tıbbi Uyarı", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = PrimaryNavy)
-                                Text(
-                                    "Dermaİz bir ön değerlendirme ve teletriyaj destek prototipidir. Kesin tıbbi tanı koymaz; hekim muayenesi yerine geçmez.",
-                                    fontSize = 12.sp,
-                                    color = OnSurfaceVariant
+                                Text("Dermatolojik & Sağlık Profili", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryNavy)
+                                Text("Fitzpatrick Cilt Tipi", fontSize = 12.sp, color = OnSurfaceVariant)
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    listOf("Tip I", "Tip II", "Tip III (Orta / Buğday)", "Tip IV", "Tip V", "Tip VI").forEach { st ->
+                                        val selected = skinType == st
+                                        FilterChip(
+                                            selected = selected,
+                                            onClick = { skinType = st },
+                                            label = { Text(st, fontSize = 11.sp) },
+                                            colors = FilterChipDefaults.filterChipColors(
+                                                selectedContainerColor = SecondaryAzure,
+                                                selectedLabelColor = Color.White,
+                                                containerColor = SurfaceBg,
+                                                labelColor = PrimaryNavy
+                                            )
+                                        )
+                                    }
+                                }
+                                Text("Güneş Maruziyeti", fontSize = 12.sp, color = OnSurfaceVariant)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf("Düşük", "Orta", "Yüksek").forEach { lvl ->
+                                        val selected = sunExposure == lvl
+                                        FilterChip(
+                                            selected = selected,
+                                            onClick = { sunExposure = lvl },
+                                            label = { Text(lvl, fontSize = 12.sp) },
+                                            colors = FilterChipDefaults.filterChipColors(
+                                                selectedContainerColor = ButtonNavy,
+                                                selectedLabelColor = Color.White,
+                                                containerColor = SurfaceBg,
+                                                labelColor = PrimaryNavy
+                                            )
+                                        )
+                                    }
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text("Düzenli güneş koruyucu kullanımı", fontSize = 13.sp, color = PrimaryNavy)
+                                    Switch(checked = usesSunscreen, onCheckedChange = { usesSunscreen = it })
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text("Ailede cilt kanseri öyküsü", fontSize = 13.sp, color = PrimaryNavy)
+                                    Switch(checked = familySkinCancer, onCheckedChange = { familySkinCancer = it })
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text("Geçmiş ben / lezyon operasyonu", fontSize = 13.sp, color = PrimaryNavy)
+                                    Switch(checked = previousLesionRemoval, onCheckedChange = { previousLesionRemoval = it })
+                                }
+                                OutlinedTextField(
+                                    value = chronicConditions,
+                                    onValueChange = { chronicConditions = it },
+                                    label = { Text("Bilinen Cilt Rahatsızlığı (ör. Akne, Egzama)") },
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.fillMaxWidth()
                                 )
+                                Text("Kan Grubu", fontSize = 12.sp, color = OnSurfaceVariant)
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    listOf("Belirtilmedi", "A Rh+", "A Rh-", "B Rh+", "AB Rh+", "0 Rh+", "0 Rh-").forEach { bt ->
+                                        val selected = bloodType == bt
+                                        FilterChip(
+                                            selected = selected,
+                                            onClick = { bloodType = bt },
+                                            label = { Text(bt, fontSize = 11.sp) },
+                                            colors = FilterChipDefaults.filterChipColors(
+                                                selectedContainerColor = SecondaryAzure,
+                                                selectedLabelColor = Color.White,
+                                                containerColor = SurfaceBg,
+                                                labelColor = PrimaryNavy
+                                            )
+                                        )
+                                    }
+                                }
+                                OutlinedTextField(
+                                    value = allergiesMeds,
+                                    onValueChange = { allergiesMeds = it },
+                                    label = { Text("Alerji / Düzenli İlaçlar") },
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                OutlinedTextField(
+                                    value = emergencyContact,
+                                    onValueChange = { emergencyContact = it },
+                                    label = { Text("Acil Durum İletişim (Ad / Telefon)") },
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                if (healthSaveMsg != null) {
+                                    Text(healthSaveMsg!!, fontSize = 12.sp, color = SecondaryAzure, fontWeight = FontWeight.SemiBold)
+                                }
+                                Button(
+                                    onClick = {
+                                        scope.launch {
+                                            isSavingHealth = true
+                                            healthSaveMsg = null
+                                            try {
+                                                Supabase.client.auth.updateUser {
+                                                    data = buildJsonObject {
+                                                        put("skin_type", skinType)
+                                                        put("sun_exposure", sunExposure)
+                                                        put("uses_sunscreen", usesSunscreen.toString())
+                                                        put("family_skin_cancer", familySkinCancer.toString())
+                                                        put("previous_lesion_removal", previousLesionRemoval.toString())
+                                                        put("blood_type", bloodType)
+                                                        put("chronic_conditions", chronicConditions.trim())
+                                                        put("allergies_meds", allergiesMeds.trim())
+                                                        put("emergency_contact", emergencyContact.trim())
+                                                    }
+                                                }
+                                                healthSaveMsg = "Sağlık profiliniz güncellendi."
+                                            } catch (e: Exception) {
+                                                healthSaveMsg = "Kaydedilemedi: ${e.message}"
+                                            } finally {
+                                                isSavingHealth = false
+                                            }
+                                        }
+                                    },
+                                    enabled = !isSavingHealth,
+                                    shape = RoundedCornerShape(10.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = ButtonNavy),
+                                    modifier = Modifier.fillMaxWidth().height(44.dp)
+                                ) {
+                                    Text(if (isSavingHealth) "Kaydediliyor..." else "Sağlık Profilini Kaydet", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                                }
+                            }
+                        }
+
+                        // Görünüm & Detaylı Ayarlar
+                        val themeModeState = LocalDermaThemeMode.current
+                        var serverStatus by remember { mutableStateOf<String?>(null) }
+                        var isCheckingServer by remember { mutableStateOf(false) }
+                        var showKvkkDialog by remember { mutableStateOf(false) }
+
+                        if (showKvkkDialog) {
+                            Dialog(onDismissRequest = { showKvkkDialog = false }) {
+                                GlassCard(cornerRadius = 20.dp) {
+                                    Column(
+                                        modifier = Modifier.padding(18.dp),
+                                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Text("KVKK & Akademik Bilgilendirme", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PrimaryNavy)
+                                        Text(
+                                            "1. Klinik Sorumluluk: Dermaİz bir ön değerlendirme ve teletriyaj destek prototipidir. Kesin tıbbi tanı koymaz; hekim muayenesi yerine geçmez.",
+                                            fontSize = 12.sp,
+                                            color = OnSurfaceVariant
+                                        )
+                                        Text(
+                                            "2. Veri Gizliliği: Fotoğraflar ve klinik belirtiler yalnızca seçtiğiniz dermatoloji hekiminin incelemesi için şifreli bağlantı ile iletilir.",
+                                            fontSize = 12.sp,
+                                            color = OnSurfaceVariant
+                                        )
+                                        TextButton(onClick = { showKvkkDialog = false }, modifier = Modifier.align(Alignment.End)) {
+                                            Text("Anladım", color = SecondaryAzure, fontWeight = FontWeight.SemiBold)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        GlassCard(modifier = Modifier.fillMaxWidth()) {
+                            Column(
+                                modifier = Modifier.padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Text("Görünüm & Detaylı Ayarlar", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryNavy)
+                                Text("Tema Modu (Sisteme göre veya manuel)", fontSize = 12.sp, color = OnSurfaceVariant)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    DermaThemeMode.entries.forEach { mode ->
+                                        val selected = themeModeState.value == mode
+                                        FilterChip(
+                                            selected = selected,
+                                            onClick = { themeModeState.value = mode },
+                                            label = { Text(mode.label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
+                                            colors = FilterChipDefaults.filterChipColors(
+                                                selectedContainerColor = SecondaryAzure,
+                                                selectedLabelColor = Color.White,
+                                                containerColor = SurfaceBg,
+                                                labelColor = PrimaryNavy
+                                            )
+                                        )
+                                    }
+                                }
+                                HorizontalDivider(color = BorderSubtle.copy(alpha = 0.6f))
+                                Text("Toplam Analiz: ${records.size} • İncelenen: $reviewedCount", fontSize = 12.sp, color = OnSurfaceVariant)
+                                Text("AI Altyapısı: EfficientNet-B2 (260×260) • T=1.5 + TTA + Grad-CAM", fontSize = 12.sp, color = OnSurfaceVariant)
+                                OutlinedButton(
+                                    onClick = {
+                                        scope.launch {
+                                            isCheckingServer = true
+                                            serverStatus = null
+                                            try {
+                                                val resp = patientImageHttpClient.get("${AnalysisApiClient.baseUrl}/docs")
+                                                serverStatus = "AI Sunucu bağlantısı başarılı (HTTP ${resp.status.value})."
+                                            } catch (e: Exception) {
+                                                serverStatus = "Sunucuya erişilemedi: ${e.message}"
+                                            } finally {
+                                                isCheckingServer = false
+                                            }
+                                        }
+                                    },
+                                    enabled = !isCheckingServer,
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(if (isCheckingServer) "Kontrol Ediliyor..." else "AI Sunucu Bağlantısını Test Et", fontSize = 12.sp, color = SecondaryAzure)
+                                }
+                                if (serverStatus != null) {
+                                    Text(serverStatus!!, fontSize = 12.sp, color = SecondaryAzure)
+                                }
+                                TextButton(onClick = { showKvkkDialog = true }) {
+                                    Text("KVKK & Akademik Bilgilendirme Metni", fontSize = 12.sp, color = SecondaryAzure)
+                                }
                             }
                         }
 
@@ -815,10 +1096,79 @@ private fun SummaryStatCard(
 }
 
 @Composable
-private fun PatientRecordCard(record: LesionRecord) {
+private fun PatientRecordCard(record: LesionRecord, allRecords: List<LesionRecord> = emptyList()) {
     val isReviewed = record.status == "reviewed"
-    val plainTitle = patientFriendlyClassInfo(record.aiPrediction).title
-    GlassCard(cornerRadius = 16.dp, modifier = Modifier.fillMaxWidth()) {
+    val info = patientFriendlyClassInfo(record.aiPrediction)
+    val plainTitle = info.title
+    var showDetailDialog by remember { mutableStateOf(false) }
+
+    if (showDetailDialog) {
+        val followUpId = Regex("""\[TakipRef:([^\]]+)\]""").find(record.changes)?.groupValues?.getOrNull(1)?.trim()
+        val previous = if (followUpId != null) allRecords.firstOrNull { it.id == followUpId && it.id != record.id } else null
+        Dialog(onDismissRequest = { showDetailDialog = false }) {
+            GlassCard(cornerRadius = 20.dp) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 560.dp)
+                        .verticalScroll(rememberScrollState())
+                        .padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text("Analiz Detayı", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = PrimaryNavy)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                        listOf(
+                            "1. Kayıt" to true,
+                            "2. AI Analiz" to (record.aiPrediction != null),
+                            "3. Hekim" to isReviewed
+                        ).forEach { (stepLabel, done) ->
+                            Surface(
+                                color = if (done) SuccessBg else SurfaceContainerLow,
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text(
+                                    text = if (done) "✓ $stepLabel" else stepLabel,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (done) SuccessColor else OnSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(vertical = 6.dp, horizontal = 4.dp)
+                                )
+                            }
+                        }
+                    }
+                    PatientThumbnail(url = record.imageUrl, modifier = Modifier.fillMaxWidth().height(180.dp))
+                    Text(plainTitle, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PrimaryNavy)
+                    Text(info.plainExplanation, fontSize = 13.sp, color = OnSurfaceVariant)
+                    Text(info.whatToWatchFor, fontSize = 12.sp, color = SecondaryAzure)
+                    if (previous != null) {
+                        HorizontalDivider(color = BorderSubtle.copy(alpha = 0.6f))
+                        Text("Gelişim Zaman Çizelgesi", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = PrimaryNavy)
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("Önceki (${previous.duration})", fontSize = 11.sp, color = OnSurfaceVariant)
+                                PatientThumbnail(url = previous.imageUrl, modifier = Modifier.fillMaxWidth().height(100.dp))
+                            }
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("Güncel (${record.duration})", fontSize = 11.sp, color = OnSurfaceVariant)
+                                PatientThumbnail(url = record.imageUrl, modifier = Modifier.fillMaxWidth().height(100.dp))
+                            }
+                        }
+                    }
+                    if (!record.doctorNotes.isNullOrBlank()) {
+                        HorizontalDivider(color = BorderSubtle.copy(alpha = 0.6f))
+                        Text("Hekim Notu: ${record.doctorNotes}", fontSize = 13.sp, color = PrimaryNavy)
+                    }
+                    TextButton(onClick = { showDetailDialog = false }, modifier = Modifier.align(Alignment.End)) {
+                        Text("Kapat", color = SecondaryAzure, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+    }
+
+    GlassCard(cornerRadius = 16.dp, onClick = { showDetailDialog = true }, modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)

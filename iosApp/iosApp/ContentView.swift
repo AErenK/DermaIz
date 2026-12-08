@@ -16,6 +16,7 @@ struct ContentView: View {
                 PatientTabView()
             }
         }
+        .preferredColorScheme(appState.themeMode.colorScheme)
         .environmentObject(appState)
     }
 }

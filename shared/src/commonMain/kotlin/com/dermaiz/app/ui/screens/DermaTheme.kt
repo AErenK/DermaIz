@@ -41,85 +41,94 @@ private val LightErrorContainerBg = Color(0xFFFEE2E2)
 private val LightOnErrorContainer = Color(0xFF991B1B)
 private val LightErrorColor = Color(0xFFDC2626)
 
+enum class DermaThemeMode(val label: String) {
+    SYSTEM("Sistem"),
+    LIGHT("Açık"),
+    DARK("Koyu")
+}
+
+val LocalDermaThemeMode = compositionLocalOf { mutableStateOf(DermaThemeMode.SYSTEM) }
+val LocalIsDarkTheme = compositionLocalOf { false }
+
 val SurfaceBg: Color
     @Composable @ReadOnlyComposable
-    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF090F1A) else LightSurfaceBg
+    get() = if (LocalIsDarkTheme.current) Color(0xFF090F1A) else LightSurfaceBg
 
 val PrimaryNavy: Color
     @Composable @ReadOnlyComposable
-    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFFF1F5F9) else LightPrimaryNavy
+    get() = if (LocalIsDarkTheme.current) Color(0xFFF1F5F9) else LightPrimaryNavy
 
 val ButtonNavy: Color
     @Composable @ReadOnlyComposable
-    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF0284C7) else LightPrimaryNavy
+    get() = if (LocalIsDarkTheme.current) Color(0xFF0284C7) else LightPrimaryNavy
 
 val SecondaryAzure: Color
     @Composable @ReadOnlyComposable
-    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF38BDF8) else LightSecondaryAzure
+    get() = if (LocalIsDarkTheme.current) Color(0xFF38BDF8) else LightSecondaryAzure
 
 val SurfaceContainerLowest: Color
     @Composable @ReadOnlyComposable
-    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF111827) else LightSurfaceLowest
+    get() = if (LocalIsDarkTheme.current) Color(0xFF111827) else LightSurfaceLowest
 
 val SurfaceContainerLow: Color
     @Composable @ReadOnlyComposable
-    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF1E293B) else LightSurfaceLow
+    get() = if (LocalIsDarkTheme.current) Color(0xFF1E293B) else LightSurfaceLow
 
 val SurfaceContainerHigh: Color
     @Composable @ReadOnlyComposable
-    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF0C4A6E) else LightSurfaceHigh
+    get() = if (LocalIsDarkTheme.current) Color(0xFF0C4A6E) else LightSurfaceHigh
 
 val BorderSubtle: Color
     @Composable @ReadOnlyComposable
-    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF334155) else LightBorderSubtle
+    get() = if (LocalIsDarkTheme.current) Color(0xFF334155) else LightBorderSubtle
 
 val OnSurfaceVariant: Color
     @Composable @ReadOnlyComposable
-    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFFCBD5E1) else LightOnSurfaceVariant
+    get() = if (LocalIsDarkTheme.current) Color(0xFFCBD5E1) else LightOnSurfaceVariant
 
 val OutlineColor: Color
     @Composable @ReadOnlyComposable
-    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF64748B) else LightOutlineColor
+    get() = if (LocalIsDarkTheme.current) Color(0xFF64748B) else LightOutlineColor
 
 val ErrorContainerBg: Color
     @Composable @ReadOnlyComposable
-    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF7F1D1D) else LightErrorContainerBg
+    get() = if (LocalIsDarkTheme.current) Color(0xFF7F1D1D) else LightErrorContainerBg
 
 val OnErrorContainer: Color
     @Composable @ReadOnlyComposable
-    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFFFEE2E2) else LightOnErrorContainer
+    get() = if (LocalIsDarkTheme.current) Color(0xFFFEE2E2) else LightOnErrorContainer
 
 val ErrorColor: Color
     @Composable @ReadOnlyComposable
-    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFFF87171) else LightErrorColor
+    get() = if (LocalIsDarkTheme.current) Color(0xFFF87171) else LightErrorColor
 
 val SuccessColor: Color
     @Composable @ReadOnlyComposable
-    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF4ADE80) else Color(0xFF15803D)
+    get() = if (LocalIsDarkTheme.current) Color(0xFF4ADE80) else Color(0xFF15803D)
 
 val SuccessBg: Color
     @Composable @ReadOnlyComposable
-    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF14532D) else Color(0xFFDCFCE7)
+    get() = if (LocalIsDarkTheme.current) Color(0xFF14532D) else Color(0xFFDCFCE7)
 
 val WarningColor: Color
     @Composable @ReadOnlyComposable
-    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFFFBBF24) else Color(0xFFB45309)
+    get() = if (LocalIsDarkTheme.current) Color(0xFFFBBF24) else Color(0xFFB45309)
 
 val WarningBg: Color
     @Composable @ReadOnlyComposable
-    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF78350F) else Color(0xFFFEF3C7)
+    get() = if (LocalIsDarkTheme.current) Color(0xFF78350F) else Color(0xFFFEF3C7)
 
 val GlassSurfaceColor: Color
     @Composable @ReadOnlyComposable
-    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF111827).copy(alpha = 0.82f) else Color.White.copy(alpha = 0.78f)
+    get() = if (LocalIsDarkTheme.current) Color(0xFF111827).copy(alpha = 0.82f) else Color.White.copy(alpha = 0.78f)
 
 val GlassPillColor: Color
     @Composable @ReadOnlyComposable
-    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0xFF1E293B).copy(alpha = 0.90f) else Color.White.copy(alpha = 0.86f)
+    get() = if (LocalIsDarkTheme.current) Color(0xFF1E293B).copy(alpha = 0.90f) else Color.White.copy(alpha = 0.86f)
 
 val GlassBorderBrush: Brush
     @Composable @ReadOnlyComposable
-    get() = if (androidx.compose.foundation.isSystemInDarkTheme()) {
+    get() = if (LocalIsDarkTheme.current) {
         Brush.verticalGradient(
             colors = listOf(Color.White.copy(alpha = 0.18f), Color.White.copy(alpha = 0.05f))
         )
@@ -180,13 +189,24 @@ private val DermaDarkColorScheme = darkColorScheme(
 
 @Composable
 fun DermaTheme(
-    darkTheme: Boolean = androidx.compose.foundation.isSystemInDarkTheme(),
+    themeModeState: MutableState<DermaThemeMode> = remember { mutableStateOf(DermaThemeMode.SYSTEM) },
     content: @Composable () -> Unit
 ) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) DermaDarkColorScheme else DermaLightColorScheme,
-        content = content
-    )
+    val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
+    val isDark = when (themeModeState.value) {
+        DermaThemeMode.SYSTEM -> systemDark
+        DermaThemeMode.LIGHT -> false
+        DermaThemeMode.DARK -> true
+    }
+    CompositionLocalProvider(
+        LocalDermaThemeMode provides themeModeState,
+        LocalIsDarkTheme provides isDark
+    ) {
+        MaterialTheme(
+            colorScheme = if (isDark) DermaDarkColorScheme else DermaLightColorScheme,
+            content = content
+        )
+    }
 }
 
 @Composable
@@ -194,7 +214,7 @@ fun GlassBackdrop(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit
 ) {
-    val isDark = androidx.compose.foundation.isSystemInDarkTheme()
+    val isDark = LocalIsDarkTheme.current
     Box(
         modifier = modifier
             .fillMaxSize()

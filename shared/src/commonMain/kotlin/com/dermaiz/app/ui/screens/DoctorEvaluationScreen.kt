@@ -633,7 +633,24 @@ fun DoctorEvaluationScreen(
                                                 fontSize = 12.sp,
                                                 color = OnSurfaceVariant
                                             )
-                                            Text("Gözlenen Değişim: ${current.changes}", fontSize = 13.sp, color = OnSurfaceVariant)
+                                            val followUpMatch = Regex("""\[TakipRef:([^\]]+)\]""").find(current.changes)
+                                            val followUpId = followUpMatch?.groupValues?.getOrNull(1)?.trim()
+                                            val cleanChangesText = current.changes.replace(Regex("""\[TakipRef:[^\]]+\]"""), "").trim()
+                                            if (followUpId != null) {
+                                                Surface(
+                                                    color = SecondaryAzure.copy(alpha = 0.14f),
+                                                    shape = RoundedCornerShape(6.dp)
+                                                ) {
+                                                    Text(
+                                                        text = "Önceki Kaydın Takibi",
+                                                        fontSize = 11.sp,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = SecondaryAzure,
+                                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                                    )
+                                                }
+                                            }
+                                            Text("Gözlenen Değişim: ${cleanChangesText.ifBlank { "Belirti belirtilmedi" }}", fontSize = 13.sp, color = OnSurfaceVariant)
 
                                             Spacer(modifier = Modifier.height(4.dp))
                                             Row(
@@ -656,13 +673,15 @@ fun DoctorEvaluationScreen(
                                                 )
                                             }
 
-                                            val previousRecord = records.firstOrNull {
-                                                it.patientId == current.patientId && it.id != current.id
+                                            val previousRecord = if (followUpId != null) {
+                                                records.firstOrNull { it.id == followUpId && it.id != current.id }
+                                            } else {
+                                                null
                                             }
                                             if (previousRecord != null) {
                                                 HorizontalDivider(color = BorderSubtle.copy(alpha = 0.7f), thickness = 1.dp)
                                                 Text(
-                                                    text = "Zaman İçi Lezyon Takibi (Önceki Başvuru ile Kıyaslama)",
+                                                    text = "Zaman İçi Lezyon Takibi (Seçilen Önceki Başvuru)",
                                                     fontSize = 13.sp,
                                                     fontWeight = FontWeight.Bold,
                                                     color = PrimaryNavy
@@ -1038,11 +1057,35 @@ fun DoctorEvaluationScreen(
                                 }
                             }
 
+                            val themeModeState = LocalDermaThemeMode.current
+                            GlassCard(modifier = Modifier.fillMaxWidth()) {
+                                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Text("Görünüm & Ayarlar", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryNavy)
+                                    Text("Tema Modu (Sisteme göre veya manuel)", fontSize = 12.sp, color = OnSurfaceVariant)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        DermaThemeMode.entries.forEach { mode ->
+                                            val selected = themeModeState.value == mode
+                                            FilterChip(
+                                                selected = selected,
+                                                onClick = { themeModeState.value = mode },
+                                                label = { Text(mode.label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
+                                                colors = FilterChipDefaults.filterChipColors(
+                                                    selectedContainerColor = SecondaryAzure,
+                                                    selectedLabelColor = Color.White,
+                                                    containerColor = SurfaceBg,
+                                                    labelColor = PrimaryNavy
+                                                )
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
                             GlassCard(modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Text("Model & Klinik Karar Destek Altyapısı", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryNavy)
-                                    Text("• Mimari: EfficientNet-B0 (HAM10000 • 7 Sınıf)", fontSize = 12.sp, color = OnSurfaceVariant)
-                                    Text("• Test Doğruluğu: %80.46 • Macro Recall: 0.7421", fontSize = 12.sp, color = OnSurfaceVariant)
+                                    Text("• Mimari: EfficientNet-B2 (260×260 • Hibrit)", fontSize = 12.sp, color = OnSurfaceVariant)
+                                    Text("• Kalibrasyon: Temperature Scaling (T=1.5) + 4-Yönlü TTA", fontSize = 12.sp, color = OnSurfaceVariant)
                                     Text("• Ön İşleme: OpenCV bulanıklık ve parlaklık filtresi", fontSize = 12.sp, color = OnSurfaceVariant)
                                     Text("• Açıklanabilirlik: Grad-CAM odak ısı haritası", fontSize = 12.sp, color = OnSurfaceVariant)
                                 }

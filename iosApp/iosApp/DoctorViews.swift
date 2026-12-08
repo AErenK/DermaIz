@@ -199,6 +199,21 @@ struct DoctorTabView: View {
                     .disabled(isSavingProfile)
                 }
 
+                Section("Görünüm & Ayarlar") {
+                    Picker("Tema", selection: $appState.themeMode) {
+                        ForEach(DermaThemeMode.allCases) { mode in
+                            Text(mode.title).tag(mode)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+
+                    NavigationLink {
+                        DermaSettingsView()
+                    } label: {
+                        Label("Tüm Ayarlar, Gizlilik & AI Altyapısı", systemImage: "gearshape.fill")
+                    }
+                }
+
                 Section {
                     Button("Çıkış Yap", role: .destructive) {
                         appState.signOut()
@@ -278,6 +293,25 @@ struct DoctorCaseDetailView: View {
     @State private var saveError: String?
     @State private var zoomImageUrl: String?
 
+    private var followUpParentId: String? {
+        guard let start = record.changes.range(of: "[TakipRef:"),
+              let end = record.changes[start.upperBound...].firstIndex(of: "]") else {
+            return nil
+        }
+        let id = String(record.changes[start.upperBound..<end]).trimmingCharacters(in: .whitespaces)
+        return id.isEmpty ? nil : id
+    }
+
+    private var cleanChanges: String {
+        guard let start = record.changes.range(of: "[TakipRef:"),
+              let end = record.changes[start.upperBound...].firstIndex(of: "]") else {
+            return record.changes
+        }
+        var copy = record.changes
+        copy.removeSubrange(start.lowerBound...end)
+        return copy.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     var body: some View {
         DermaBackdrop {
         ScrollView {
@@ -291,6 +325,14 @@ struct DoctorCaseDetailView: View {
                             Spacer()
                             PriorityBadge(priority: record.systemPriority)
                         }
+                        if followUpParentId != nil {
+                            Label("Önceki Kaydın Takibi", systemImage: "arrow.triangle.2.circlepath")
+                                .font(.caption2.weight(.bold))
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .background(DermaColors.secondaryAzure.opacity(0.14), in: Capsule())
+                                .foregroundStyle(DermaColors.secondaryAzure)
+                        }
                         if !record.doctorName.isEmpty {
                             Text("Atanan: \(record.doctorName) (\(record.hospitalName))")
                                 .font(.caption.weight(.semibold))
@@ -302,7 +344,7 @@ struct DoctorCaseDetailView: View {
                         LabeledContent("Kanama / Sızıntı", value: record.hasBleeding ? "Var" : "Yok")
                         LabeledContent("Kaşıntı / Ağrı", value: record.hasItching ? "Var" : "Yok")
                         LabeledContent("Aile Öyküsü", value: record.familyHistory ? "Var" : "Yok")
-                        Text("Değişim: \(record.changes)")
+                        Text("Değişim: \(cleanChanges.isEmpty ? "Belirti belirtilmedi" : cleanChanges)")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -353,7 +395,7 @@ struct DoctorCaseDetailView: View {
                     }
                 }
 
-                if let previous = allPatientRecords.first {
+                if let pid = followUpParentId, let previous = allPatientRecords.first(where: { $0.id == pid }) {
                     GlassCard {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Zaman İçi Lezyon Takibi")
