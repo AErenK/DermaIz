@@ -3,220 +3,220 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dermaİz — Yapay Zekâ Destekli Cilt Lezyonu Analizi ve Teletriyaj</title>
-  <meta name="description" content="Dermaİz: 13 sınıflı EfficientNet-B2, Grad-CAM açıklanabilirliği, klinik belirti triyajı ve iOS/Android uyumlu dermatoloji ön değerlendirme prototipi." />
+  <title>Dermaİz — Cilt Lezyonu Analizi ve Teletriyaj</title>
+  <meta name="description" content="Dermaİz: 13 sınıflı EfficientNet-B2, Grad-CAM açıklanabilirliği ve hekim kontrollü teletriyaj prototipi." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header>
     <div class="container nav-inner">
-      <a href="#" class="brand">
-        <span class="brand-icon">+</span>
-        <span>Derma<span class="accent">İz</span></span>
-      </a>
-      <nav class="links">
-        <a href="#akis">Nasıl Çalışır?</a>
-        <a href="#siniflar">13 Sınıf</a>
-        <a href="#sonuclar">Deneysel Sonuçlar</a>
-        <a href="#mimari">Mimari &amp; Güvenlik</a>
+      <a href="#" class="brand">Dermaİz</a>
+      <nav class="nav-links">
+        <a href="#akis">Süreç</a>
+        <a href="#yapay-zeka">Yapay Zekâ</a>
+        <a href="#bulgular">Bulgular</a>
+        <a href="#mimari">Güvenlik</a>
       </nav>
-      <div style="display:flex;gap:10px;align-items:center;">
-        <button id="themeBtn" class="btn" type="button">Koyu Tema</button>
-        <a href="#kunye" class="btn btn-primary">Künye</a>
-      </div>
+      <a href="#kunye" class="nav-cta">Künye</a>
     </div>
   </header>
 
-  <main class="container">
-    <section class="hero">
-      <div>
-        <div class="badge">Bitirme &amp; TÜBİTAK Araştırma Prototipi • iOS &amp; Android</div>
-        <h1>Cilt Lezyonlarında <span class="accent">Açıklanabilir Yapay Zekâ</span> ve Hekim Kontrollü Teletriyaj</h1>
-        <p class="lead">
-          Dermaİz; cilt lezyonu görüntüsünü klinik belirtilerle birleştirerek hastalar için öncelik değerlendirmesi üreten, dermatoloji hekimlerine ise <strong>Grad-CAM</strong> ısı haritası ve zaman içi takip sunan çapraz platform karar destek sistemidir.
-        </p>
-        <div class="disclaimer">
-          <strong>Klinik Sorumluluk Sınırı:</strong> Dermaİz kesin tıbbi teşhis koymaz ve doktor muayenesinin yerine geçmez. Yalnızca ön triyaj ve hekim karar desteği amacıyla geliştirilmiştir.
-        </div>
-        <div class="stats-grid">
-          <div class="glass stat-card"><div class="stat-val">%81.85</div><div class="stat-lbl">13 Sınıf Doğruluk</div></div>
-          <div class="glass stat-card"><div class="stat-val">%96.0</div><div class="stat-lbl">Hibrit Triyaj Uyumu</div></div>
-          <div class="glass stat-card"><div class="stat-val">0.0285</div><div class="stat-lbl">Kalibre ECE (T=1.5)</div></div>
-          <div class="glass stat-card"><div class="stat-val">0 Hata</div><div class="stat-lbl">Undercall (p=0.00027)</div></div>
-        </div>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <p class="eyebrow reveal">Dermaİz Teletriyaj</p>
+      <h1 class="reveal delay-1">Cilt sağlığında<br />açıklanabilir netlik.</h1>
+      <p class="hero-sub reveal delay-2">
+        13 cilt hastalığı sınıfında ön analiz, Grad-CAM odak haritası ve klinik belirtilerle birleşen hekim kontrollü triyaj.
+      </p>
+      <div class="hero-actions reveal delay-3">
+        <a href="#bulgular" class="btn-pill btn-blue">Sonuçları İncele</a>
+        <a href="#yapay-zeka" class="btn-pill btn-outline">13 Sınıfı Keşfet</a>
       </div>
 
-      <div class="glass phone">
-        <div class="phone-top">
-          <span style="font-size:0.72rem;font-weight:800;color:var(--muted);">CANLI ÖNİZLEME</span>
-          <div class="seg">
-            <button type="button" id="t-patient" class="active" data-tab="patient">Hasta</button>
-            <button type="button" id="t-gradcam" data-tab="gradcam">Grad-CAM</button>
-            <button type="button" id="t-doctor" data-tab="doctor">Hekim</button>
-          </div>
-        </div>
-
-        <div id="pane-patient">
-          <div class="mock-box">
-            <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:700;margin-bottom:8px;">
-              <span>Değerlendirme Süreci</span>
-              <span style="color:var(--danger);">Yüksek Öncelik</span>
-            </div>
-            <div style="font-size:0.75rem;color:var(--muted);">1. Kayıt Alındı ✓ → 2. AI Ön Analiz ✓ → 3. Hekim Onayı</div>
-          </div>
-          <div class="mock-box">
-            <div style="font-size:0.82rem;font-weight:700;color:var(--azure);margin-bottom:4px;">Öncelikli Kontrol Gerektiren Leke</div>
-            <div style="font-size:0.78rem;color:var(--muted);">Renk yapısı ve bildirilen kanama şikâyeti nedeniyle kısa sürede dermatoloji muayenesi önerilir.</div>
-          </div>
-          <div class="mock-cta">MHRS Randevu Portalına Git ↗</div>
-        </div>
-
-        <div id="pane-gradcam" class="hidden">
-          <div class="mock-box">
-            <div style="font-size:0.82rem;font-weight:700;margin-bottom:8px;">Grad-CAM Odak Isı Haritası (T=1.5 • TTA)</div>
-            <div style="height:110px;border-radius:12px;background:linear-gradient(135deg,#1e3a8a,#10b981,#ef4444);display:grid;place-items:center;color:#fff;font-size:0.78rem;font-weight:700;">Lezyon Odak Bölgesi</div>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:0.74rem;">
-            <div class="mock-box"><strong>0.68</strong><br>Asimetri</div>
-            <div class="mock-box"><strong>0.74</strong><br>Sınır</div>
-            <div class="mock-box"><strong>0.61</strong><br>Renk</div>
-          </div>
-        </div>
-
-        <div id="pane-doctor" class="hidden">
-          <div class="mock-box">
-            <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:700;">
-              <span>Vaka #104 • Sırt</span>
-              <span style="color:var(--danger);">Yüksek</span>
-            </div>
-            <div style="font-size:0.76rem;color:var(--muted);margin-top:4px;">AI: Melanom Şüphesi (mel) • Kanama: Var</div>
-          </div>
-          <div class="mock-box">
-            <div style="font-size:0.8rem;font-weight:700;margin-bottom:6px;">Zaman İçi Lezyon Takibi</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:0.74rem;text-align:center;">
-              <div style="padding:18px 6px;border-radius:10px;background:var(--border);">Önceki (6 ay)</div>
-              <div style="padding:18px 6px;border-radius:10px;background:var(--border);">Güncel</div>
-            </div>
-          </div>
-          <div class="mock-cta">Hekim Kararını Kaydet</div>
-        </div>
-      </div>
-    </section>
-
-    <section id="akis" class="block">
-      <div class="section-head">
-        <h2>Uçtan Uca Teletriyaj Akışı</h2>
-        <p>Görüntü kalitesi denetiminden hekim onayına kadar her adım şeffaf ve açıklanabilir şekilde işler.</p>
-      </div>
-      <div class="grid-3">
-        <div class="glass card-pad">
-          <div class="step-num">1</div>
-          <h3 style="margin-bottom:8px;">Çekim &amp; Kalite Kontrolü</h3>
-          <p style="font-size:0.9rem;color:var(--muted);">Hasta hedef halkası ile fotoğraf çeker ve klinik belirtileri (süre, kanama, kaşıntı, aile öyküsü) ekler. OpenCV bulanıklık/parlaklık filtresi düşük kaliteli görselleri eler.</p>
-        </div>
-        <div class="glass card-pad">
-          <div class="step-num">2</div>
-          <h3 style="margin-bottom:8px;">EfficientNet-B2 + Grad-CAM</h3>
-          <p style="font-size:0.9rem;color:var(--muted);">4-yönlü TTA ve Temperature Scaling (T=1.5) ile kalibre edilmiş olasılıklar üretilir; Grad-CAM modelin odaklandığı bölgeyi ısı haritasıyla gösterir.</p>
-        </div>
-        <div class="glass card-pad">
-          <div class="step-num">3</div>
-          <h3 style="margin-bottom:8px;">Hekim Triyajı &amp; Takip</h3>
-          <p style="font-size:0.9rem;color:var(--muted);">Vaka öncelik sırasıyla dermatoloji hekimine iletilir. Hekim önceki ve güncel fotoğrafları yan yana inceler, son öncelik kararını verir ve MHRS'ye yönlendirir.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="siniflar" class="block">
-      <div class="glass card-pad">
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
+      <div class="device-stage reveal delay-2">
+        <div class="device-screen">
           <div>
-            <h2 style="font-size:1.55rem;font-weight:800;">Hibrit v3 — 13 Cilt Hastalığı Sınıfı</h2>
-            <p style="font-size:0.9rem;color:var(--muted);">HAM10000, PAD-UFES-20 ve Skin22 veri setleriyle eğitilmiş sınıfları incelemek için dokunun.</p>
-          </div>
-          <span style="font-size:0.78rem;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--surface-alt);">Test: n=3.328 • Macro F1: 0.7936</span>
-        </div>
-        <div id="classPills" class="pills"></div>
-        <div class="detail-box">
-          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
-            <strong id="clsTitle"></strong>
-            <span id="clsMeta" style="font-size:0.8rem;font-weight:700;color:var(--azure);"></span>
-          </div>
-          <p id="clsDesc" style="font-size:0.9rem;color:var(--muted);"></p>
-        </div>
-      </div>
-    </section>
+            <div class="dynamic-island"></div>
+            <div class="seg-apple">
+              <button type="button" id="t-patient" class="active" data-tab="patient">Hasta</button>
+              <button type="button" id="t-gradcam" data-tab="gradcam">Grad-CAM</button>
+              <button type="button" id="t-doctor" data-tab="doctor">Hekim</button>
+            </div>
 
-    <section id="sonuclar" class="block">
-      <div class="section-head">
-        <h2>Deneysel Bulgular ve İstatistiksel Kanıt</h2>
-        <p>Tüm veri bölmeleri <code>lesion_id</code> bazlı sızıntısız ayrım ile gerçekleştirilmiştir.</p>
+            <div id="pane-patient" class="screen-pane">
+              <div class="mini-card">
+                <div class="mini-label">Triyaj Önceliği</div>
+                <div class="mini-title" style="color:#ff3b30;">Yüksek Öncelik</div>
+                <div class="mini-desc">1. Kayıt Alındı → 2. AI Ön Analiz → 3. Hekim</div>
+              </div>
+              <div class="mini-card">
+                <div class="mini-label">Ön Değerlendirme</div>
+                <div class="mini-title">Kontrol Gerektiren Leke</div>
+                <div class="mini-desc">Renk yapısı ve bildirilen kanama nedeniyle kısa sürede dermatoloji muayenesi önerilir.</div>
+              </div>
+            </div>
+
+            <div id="pane-gradcam" class="screen-pane hidden">
+              <div class="mini-card" style="background:#1d1d1f;color:#fff;">
+                <div class="mini-label" style="color:#a1a1a6;">XAI Isı Haritası • T=1.5</div>
+                <div style="height:108px;border-radius:10px;margin-top:8px;background:linear-gradient(135deg,#0a84ff,#30d158,#ff453a);display:grid;place-items:center;font-size:0.75rem;font-weight:600;">Lezyon Odak Bölgesi</div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+                <div class="mini-card" style="text-align:center;"><div class="mini-title">0.68</div><div class="mini-label">Asimetri</div></div>
+                <div class="mini-card" style="text-align:center;"><div class="mini-title">0.74</div><div class="mini-label">Sınır</div></div>
+                <div class="mini-card" style="text-align:center;"><div class="mini-title">0.61</div><div class="mini-label">Renk</div></div>
+              </div>
+            </div>
+
+            <div id="pane-doctor" class="screen-pane hidden">
+              <div class="mini-card">
+                <div class="mini-label">Vaka #104 • Sırt</div>
+                <div class="mini-title">Melanom Şüphesi (mel)</div>
+                <div class="mini-desc">Kanama: Var • Şikâyet Süresi: 6 ay</div>
+              </div>
+              <div class="mini-card">
+                <div class="mini-label">Zaman İçi Takip</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+                  <div style="padding:18px 8px;border-radius:8px;background:#e5e5ea;text-align:center;font-size:0.72rem;font-weight:600;">Önceki</div>
+                  <div style="padding:18px 8px;border-radius:8px;background:#e5e5ea;text-align:center;font-size:0.72rem;font-weight:600;">Güncel</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mini-cta">MHRS Randevu Portalı ↗</div>
+        </div>
       </div>
-      <div class="grid-2">
-        <div class="glass card-pad" style="overflow-x:auto;">
-          <h3 style="margin-bottom:14px;">Model Evrimi (Baseline → Hibrit v3)</h3>
-          <table>
+    </div>
+  </section>
+
+  <!-- Bento Overview -->
+  <section id="akis" class="section-gray">
+    <div class="container-wide">
+      <h2 class="section-title reveal">Üç adımda uçtan uca akış.</h2>
+      <p class="section-lead reveal delay-1">Fotoğraf çekiminden hekim onayına kadar her aşama klinik güvenlik odağıyla tasarlandı.</p>
+
+      <div class="bento">
+        <div class="bento-card col-4 reveal">
+          <div class="big-num blue" data-count="81.85" data-prefix="%" data-decimals="2">%0</div>
+          <h3 style="margin-bottom:8px;">13 Sınıf Test Doğruluğu</h3>
+          <p style="font-size:0.92rem;color:var(--text-muted);">EfficientNet-B2 (260×260) omurgası ile dermatoskopik ve telefon görüntülerinde yüksek genelleme.</p>
+        </div>
+
+        <div class="bento-card col-4 reveal delay-1">
+          <div class="big-num green" data-count="96.0" data-prefix="%" data-decimals="1">%0</div>
+          <h3 style="margin-bottom:8px;">Hibrit Triyaj Uyumu</h3>
+          <p style="font-size:0.92rem;color:var(--text-muted);">Görüntü analizi ile klinik belirtilerin birleşimi, kritik düşük öncelik hatasını sıfıra indirir.</p>
+        </div>
+
+        <div class="bento-card col-4 reveal delay-2">
+          <div class="big-num" data-count="0.0285" data-decimals="4">0</div>
+          <h3 style="margin-bottom:8px;">Kalibre ECE (T=1.5)</h3>
+          <p style="font-size:0.92rem;color:var(--text-muted);">Temperature Scaling ile aşırı güvenli tahminler yumuşatılarak gerçekçi olasılıklar üretilir.</p>
+        </div>
+
+        <div class="bento-card col-6 reveal">
+          <h3 style="font-size:1.35rem;margin-bottom:10px;">OpenCV Kalite Denetimi &amp; TTA</h3>
+          <p style="color:var(--text-muted);font-size:0.95rem;">Bulanık, aşırı karanlık veya parlamalı fotoğraflar analiz öncesi elenir; geçen görüntüler 4 farklı açıdan Test-Time Augmentation ile değerlendirilir.</p>
+        </div>
+
+        <div class="bento-card col-6 reveal delay-1">
+          <h3 style="font-size:1.35rem;margin-bottom:10px;">iOS ve Android'de Tek Çekirdek</h3>
+          <p style="color:var(--text-muted);font-size:0.95rem;">Kotlin Multiplatform iş mantığı üzerine kurulu yerel SwiftUI ve Material 3 arayüzleri; PDF özet, zaman içi lezyon takibi ve 14 günlük kontrol hatırlatıcısı.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dark Apple Showcase: 13 Classes -->
+  <section id="yapay-zeka" class="section-dark">
+    <div class="container">
+      <h2 class="section-title reveal">13 sınıf. Tek model.</h2>
+      <p class="section-lead reveal delay-1">
+        HAM10000, PAD-UFES-20 ve Skin22 veri setlerinin sızıntısız birleşimiyle eğitilmiş sınıfları inceleyin.
+      </p>
+
+      <div class="reveal delay-2">
+        <div id="classPills" class="apple-pills"></div>
+        <div class="bento-card" style="padding:32px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;margin-bottom:10px;">
+            <h3 id="clsTitle" style="font-size:1.4rem;"></h3>
+            <span id="clsMeta" style="font-size:0.85rem;font-weight:600;color:var(--blue);"></span>
+          </div>
+          <p id="clsDesc" style="color:var(--text-light-muted);font-size:1rem;"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Results & McNemar -->
+  <section id="bulgular" class="section-light">
+    <div class="container-wide">
+      <h2 class="section-title reveal">Verilerle kanıtlanmış triyaj.</h2>
+      <p class="section-lead reveal delay-1">25 klinik senaryoda yalnızca görüntüye dayalı yaklaşım ile belirti destekli hibrit yaklaşımın karşılaştırması.</p>
+
+      <div class="bento">
+        <div class="bento-card col-7 reveal" style="grid-column:span 7;overflow-x:auto;">
+          <h3 style="margin-bottom:16px;">Model Gelişim Tablosu</h3>
+          <table class="apple-table">
             <thead>
-              <tr><th>Model</th><th>Veri Seti</th><th>Doğruluk</th><th>Macro F1</th><th>Mel F1</th></tr>
+              <tr><th>Sürüm</th><th>Veri Seti</th><th>Doğruluk</th><th>Macro F1</th><th>Mel F1</th></tr>
             </thead>
             <tbody>
-              <tr><td>Baseline (B0)</td><td>HAM10000 (7 Sınıf)</td><td>%80.46</td><td>0.6970</td><td>0.5196</td></tr>
-              <tr><td>Hibrit v1 (B0)</td><td>HAM + PAD-UFES-20</td><td>%79.72</td><td>0.7128</td><td>0.5519</td></tr>
-              <tr><td>Hibrit v2 (B2)</td><td>HAM + PAD-UFES-20</td><td>%81.76</td><td>0.7219</td><td>0.6266</td></tr>
-              <tr class="highlight"><td>Hibrit v3 (B2)</td><td>HAM + PAD + Skin22 (13)</td><td>%81.85</td><td>0.7936</td><td>0.6161</td></tr>
+              <tr><td>Baseline (B0)</td><td>HAM10000 (7)</td><td>%80.46</td><td>0.6970</td><td>0.5196</td></tr>
+              <tr><td>Hibrit v1 (B0)</td><td>HAM + PAD (7)</td><td>%79.72</td><td>0.7128</td><td>0.5519</td></tr>
+              <tr><td>Hibrit v2 (B2)</td><td>HAM + PAD (7)</td><td>%81.76</td><td>0.7219</td><td>0.6266</td></tr>
+              <tr class="row-best"><td>Hibrit v3 (B2)</td><td>HAM + PAD + Skin22 (13)</td><td>%81.85</td><td>0.7936</td><td>0.6161</td></tr>
             </tbody>
           </table>
         </div>
 
-        <div class="glass card-pad">
-          <span style="font-size:0.75rem;font-weight:800;color:var(--azure);text-transform:uppercase;">Hipotez Doğrulaması</span>
-          <h3 style="margin:6px 0 8px;">Yaklaşım 1 vs. Yaklaşım 2 (McNemar Testi)</h3>
-          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:18px;">25 örnek klinik senaryoda görüntü analizinin belirtilerle birleştirilmesinin etkisi:</p>
-          <div class="bar-wrap">
-            <div class="bar-head"><span>Yaklaşım 1 (Yalnızca Görüntü)</span><span style="color:var(--danger);">9/25 (%36.0) • 16 Undercall</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:36%;background:#ef4444;"></div></div>
+        <div class="bento-card col-5 reveal delay-1" style="grid-column:span 5;">
+          <h3 style="margin-bottom:6px;">McNemar Testi (n = 25)</h3>
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:24px;">Edwards χ² = 11.5294 • p = 0.000275</p>
+
+          <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:600;">
+            <span>Yaklaşım 1 (Görüntü)</span><span>%36.0 • 16 Undercall</span>
           </div>
-          <div class="bar-wrap">
-            <div class="bar-head"><span>Yaklaşım 2 (Görüntü + Belirti)</span><span style="color:var(--success);">24/25 (%96.0) • 0 Undercall</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:96%;background:#22c55e;"></div></div>
+          <div class="track"><div class="fill" data-width="36%" style="background:#ff3b30;"></div></div>
+
+          <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:600;">
+            <span>Yaklaşım 2 (Görüntü + Belirti)</span><span>%96.0 • 0 Undercall</span>
           </div>
-          <div class="detail-box" style="font-size:0.82rem;">
-            <div>McNemar χ² (Edwards): <strong>11.5294</strong></div>
-            <div>Kesin iki yönlü p-değeri: <strong style="color:var(--success);">0.000275 (p &lt; 0.001)</strong></div>
-          </div>
+          <div class="track"><div class="fill" data-width="96%" style="background:#34c759;"></div></div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section id="mimari" class="block">
-      <div class="grid-2">
-        <div class="glass card-pad">
-          <h3 style="margin-bottom:10px;">Platform &amp; Teknoloji Yığını</h3>
-          <ul style="padding-left:18px;font-size:0.9rem;color:var(--muted);display:grid;gap:8px;">
-            <li><strong>Ortak İş Mantığı:</strong> Kotlin Multiplatform (KMP), Ktor, TriageEngine, Supabase Auth &amp; Storage</li>
-            <li><strong>iOS &amp; Android:</strong> SwiftUI ve Jetpack Compose Material 3 ile tam özellik eşitliği</li>
-            <li><strong>Kullanıcı Deneyimi:</strong> Hedef halkası, 3 adımlı zaman çizelgesi, PDF özet, 14 gün hatırlatıcı, Fitzpatrick profili</li>
-          </ul>
+  <!-- Security -->
+  <section id="mimari" class="section-gray">
+    <div class="container">
+      <h2 class="section-title reveal">Güvenlik ve gizlilik temelinde.</h2>
+      <p class="section-lead reveal delay-1">Sağlık verileri uçtan uca koruma ve sıkı doğrulama katmanlarıyla işlenir.</p>
+      <div class="bento">
+        <div class="bento-card col-6 reveal">
+          <h3 style="margin-bottom:8px;">FastAPI Siber Güvenlik</h3>
+          <p style="font-size:0.92rem;color:var(--text-muted);">IP tabanlı rate limit (20 req/dk), 8 MB ve 12 MP decompression-bomb sınırı, MIME ile magic-byte dosya doğrulaması ve HTTP güvenlik başlıkları.</p>
         </div>
-        <div class="glass card-pad">
-          <h3 style="margin-bottom:10px;">Güvenlik &amp; KVKK Katmanı</h3>
-          <ul style="padding-left:18px;font-size:0.9rem;color:var(--muted);display:grid;gap:8px;">
-            <li><strong>API Sertleştirme:</strong> IP rate limit (20 req/dk), 8 MB &amp; 12 MP decompression-bomb koruması</li>
-            <li><strong>Dosya Doğrulama:</strong> MIME + Pillow magic-byte kontrolü, HTTP güvenlik başlıkları, opsiyonel <code>X-DermaIz-Key</code></li>
-            <li><strong>Oturum Güvenliği:</strong> Otomatik JWT yenileme, rol bazlı erişim ve Supabase RLS politikaları</li>
-          </ul>
+        <div class="bento-card col-6 reveal delay-1">
+          <h3 style="margin-bottom:8px;">Oturum ve Veri Yetkilendirme</h3>
+          <p style="font-size:0.92rem;color:var(--text-muted);">Supabase Auth otomatik JWT yenileme, rol bazlı hasta/hekim ayrımı, RLS politikaları ve uygulama içi KVKK bilgilendirmesi.</p>
         </div>
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
 
+  <!-- Footer -->
   <footer id="kunye">
-    <div class="container foot-inner">
-      <div>
-        <strong>Dermaİz Teletriyaj Prototipi</strong>
-        <div style="font-size:0.82rem;color:var(--muted);">Geliştirici: Ahmet Eren Konur (2312101023) • Danışman: Prof. Dr. Emrah HANÇER</div>
+    <div class="container">
+      <div class="foot-note">
+        <strong>Klinik Sorumluluk Sınırı:</strong> Dermaİz araştırma ve eğitim amaçlı bir bitirme ve TÜBİTAK prototipidir. Kesin tıbbi tanı koymaz ve doktor muayenesinin yerine geçmez.
       </div>
-      <a class="btn" href="https://github.com/AErenK/dermaiz-ai-backend" target="_blank" rel="noopener">GitHub: AI Backend ↗</a>
+      <div class="foot-row">
+        <span>Ahmet Eren Konur (2312101023) • Danışman: Prof. Dr. Emrah HANÇER</span>
+        <a href="https://github.com/AErenK/dermaiz-ai-backend" target="_blank" rel="noopener">GitHub: AI Backend ↗</a>
+      </div>
     </div>
   </footer>
 
