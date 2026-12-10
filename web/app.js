@@ -1,9 +1,16 @@
-// Scroll-reveal (Apple-style easing)
+// 1. Top scroll progress bar
+const progressEl = document.getElementById('scrollProgress');
+window.addEventListener('scroll', () => {
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = maxScroll > 0 ? (window.scrollY / maxScroll) * 100 : 0;
+  if (progressEl) progressEl.style.width = `${pct}%`;
+}, { passive: true });
+
+// 2. Apple-style scroll reveal + counters + animated bars
 const observer = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
     if (entry.isIntersecting) {
       entry.target.classList.add('in-view');
-      // Trigger animated bars or counters inside revealed blocks
       entry.target.querySelectorAll('[data-width]').forEach((bar) => {
         bar.style.width = bar.dataset.width;
       });
@@ -25,30 +32,89 @@ function animateCount(el) {
   const suffix = el.dataset.suffix || '';
   const decimals = parseInt(el.dataset.decimals || '0', 10);
   const start = performance.now();
-  const duration = 900;
+  const duration = 1050;
 
   function step(now) {
     const t = Math.min(1, (now - start) / duration);
-    const eased = 1 - Math.pow(1 - t, 3);
-    const val = (target * eased).toFixed(decimals);
-    el.textContent = `${prefix}${val}${suffix}`;
+    const eased = 1 - Math.pow(1 - t, 4);
+    el.textContent = `${prefix}${(target * eased).toFixed(decimals)}${suffix}`;
     if (t < 1) requestAnimationFrame(step);
   }
   requestAnimationFrame(step);
 }
 
-// Device mockup tab switch
-document.querySelectorAll('[data-tab]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const tab = btn.dataset.tab;
-    ['patient', 'gradcam', 'doctor'].forEach((k) => {
-      document.getElementById('pane-' + k).classList.toggle('hidden', k !== tab);
-      document.getElementById('t-' + k).classList.toggle('active', k === tab);
-    });
+// 3. 3D Mouse Tilt on Titanium iPhone Mockup
+const deviceStage = document.getElementById('heroDevice');
+if (deviceStage) {
+  deviceStage.addEventListener('mousemove', (e) => {
+    const rect = deviceStage.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    deviceStage.style.transform = `rotateY(${x * 12}deg) rotateX(${-y * 10}deg) translateY(-4px)`;
+  });
+  deviceStage.addEventListener('mouseleave', () => {
+    deviceStage.style.transform = 'rotateY(0deg) rotateX(0deg) translateY(0)';
+  });
+}
+
+// 4. Cursor-tracking spotlight on Bento cards
+document.querySelectorAll('.bento-card').forEach((card) => {
+  card.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    card.style.setProperty('--my', `${e.clientY - rect.top}px`);
   });
 });
 
-// 13-class interactive explorer
+// 5. Device mockup tab switch
+function switchDeviceTab(tab) {
+  ['patient', 'gradcam', 'doctor'].forEach((k) => {
+    const pane = document.getElementById('pane-' + k);
+    const btn = document.getElementById('t-' + k);
+    if (pane) pane.classList.toggle('hidden', k !== tab);
+    if (btn) btn.classList.toggle('active', k === tab);
+  });
+}
+
+document.querySelectorAll('[data-tab]').forEach((btn) => {
+  btn.addEventListener('click', () => switchDeviceTab(btn.dataset.tab));
+});
+
+// 6. Sticky Story Step Synchronization
+const storySteps = document.querySelectorAll('.story-step');
+const storyTitle = document.getElementById('storyScreenTitle');
+const storyDesc = document.getElementById('storyScreenDesc');
+const storyBadge = document.getElementById('storyScreenBadge');
+const storyData = {
+  1: { badge: 'ADIM 01 • KALİTE DENETİMİ', title: 'OpenCV Netlik & Işık Kontrolü', desc: 'Bulanık veya aşırı parlak görüntüler analize girmeden elenir; hasta net çekim için yönlendirilir.' },
+  2: { badge: 'ADIM 02 • EFFICIENTNET-B2', title: '4-Yönlü TTA + Grad-CAM XAI', desc: 'Model 4 farklı açıdan değerlendirme yapar, T=1.5 ile kalibre edilir ve odak haritası üretir.' },
+  3: { badge: 'ADIM 03 • HEKİM TRİYAJI', title: 'Zaman İçi Takip & MHRS', desc: 'Hekim önceki ve güncel lezyonu yan yana inceler; son öncelik kararını verir ve hastayı yönlendirir.' }
+};
+
+function activateStory(stepNum) {
+  storySteps.forEach((s) => s.classList.toggle('active-step', s.dataset.step === String(stepNum)));
+  const d = storyData[stepNum];
+  if (d && storyTitle && storyDesc && storyBadge) {
+    storyBadge.textContent = d.badge;
+    storyTitle.textContent = d.title;
+    storyDesc.textContent = d.desc;
+  }
+}
+
+storySteps.forEach((s) => {
+  s.addEventListener('click', () => activateStory(s.dataset.step));
+});
+
+const storyObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      activateStory(entry.target.dataset.step);
+    }
+  });
+}, { threshold: 0.65 });
+storySteps.forEach((s) => storyObserver.observe(s));
+
+// 7. 13-class interactive explorer
 const classes13 = [
   { code: 'mel', name: 'Melanom Şüphesi', risk: 'Yüksek Öncelik', f1: '0.6161', desc: 'Melanositlerden gelişen yüksek riskli pigmentli lezyon şüphesi. Erken dermoskopik muayene önceliklidir.' },
   { code: 'bcc', name: 'Bazal Hücreli Karsinom', risk: 'Yüksek Öncelik', f1: '0.8102', desc: 'En sık görülen malign deri tümörü şüphesi. İyileşmeyen yara veya parlak nodül şeklinde görülebilir.' },
