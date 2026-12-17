@@ -1,154 +1,516 @@
-// 1. Top scroll progress bar
-const progressEl = document.getElementById('scrollProgress');
-window.addEventListener('scroll', () => {
-  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-  const pct = maxScroll > 0 ? (window.scrollY / maxScroll) * 100 : 0;
-  if (progressEl) progressEl.style.width = `${pct}%`;
-}, { passive: true });
+/* ==========================================================================
+   Dermaİz — Enhanced Interactive Motion & Keynote Micro-Interactions
+   ========================================================================== */
 
-// 2. Apple-style scroll reveal + counters + animated bars
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('in-view');
-      entry.target.querySelectorAll('[data-width]').forEach((bar) => {
-        bar.style.width = bar.dataset.width;
-      });
-      entry.target.querySelectorAll('[data-count]').forEach((el) => {
-        if (!el.dataset.done) {
-          el.dataset.done = '1';
-          animateCount(el);
+(() => {
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ------------------------------------------------------------------------
+     1. Scroll Progress Bar + Frosted Header Depth
+     ------------------------------------------------------------------------ */
+  const progressBar = document.getElementById("scrollProgress");
+  const header = document.querySelector("header");
+
+  const updateScrollChrome = () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+    if (progressBar) progressBar.style.width = `${pct.toFixed(2)}%`;
+    if (header) header.classList.toggle("scrolled", scrollTop > 24);
+  };
+
+  window.addEventListener("scroll", updateScrollChrome, { passive: true });
+  updateScrollChrome();
+
+  /* ------------------------------------------------------------------------
+     2. Scroll Reveal (IntersectionObserver)
+     ------------------------------------------------------------------------ */
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in-view");
+          revealObserver.unobserve(entry.target);
         }
       });
+    },
+    { threshold: 0.14, rootMargin: "0px 0px -40px 0px" }
+  );
+
+  document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+
+  /* ------------------------------------------------------------------------
+     3. Animated Number Counters ([data-count])
+     ------------------------------------------------------------------------ */
+  const animateCounter = (el) => {
+    const target = parseFloat(el.dataset.count);
+    const decimals = parseInt(el.dataset.decimals || "0", 10);
+    const prefix = el.dataset.prefix || "";
+    const suffix = el.dataset.suffix || "";
+    const duration = 1400;
+
+    if (prefersReduced) {
+      el.textContent = `${prefix}${target.toFixed(decimals)}${suffix}`;
+      return;
+    }
+
+    const start = performance.now();
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      // Expo-out easing for crisp Apple finish
+      const eased = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+      const val = target * eased;
+      el.textContent = `${prefix}${val.toFixed(decimals)}${suffix}`;
+      if (t < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        el.classList.add("pop");
+      }
+    };
+    requestAnimationFrame(tick);
+  };
+
+  const counterObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          animateCounter(entry.target);
+          counterObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.4 }
+  );
+
+  document.querySelectorAll("[data-count]").forEach((el) => counterObserver.observe(el));
+
+  /* ------------------------------------------------------------------------
+     4. Animated McNemar Bars ([data-width])
+     ------------------------------------------------------------------------ */
+  const barObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const targetWidth = entry.target.dataset.width || "0%";
+          requestAnimationFrame(() => {
+            entry.target.style.width = targetWidth;
+          });
+          barObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.3 }
+  );
+
+  document.querySelectorAll("[data-width]").forEach((el) => barObserver.observe(el));
+
+  /* ------------------------------------------------------------------------
+     5. Titanium iPhone 3D Tilt + Specular Light Sheen + Gentle Scroll Parallax
+     ------------------------------------------------------------------------ */
+  const heroDevice = document.getElementById("heroDevice");
+  if (heroDevice && !prefersReduced) {
+    let targetRX = 0, targetRY = 0, currentRX = 0, currentRY = 0;
+    let rafId = null;
+
+    const lerpTilt = () => {
+      currentRX += (targetRX - currentRX) * 0.12;
+      currentRY += (targetRY - currentRY) * 0.12;
+      heroDevice.style.setProperty("--rx", `${currentRX.toFixed(2)}deg`);
+      heroDevice.style.setProperty("--ry", `${currentRY.toFixed(2)}deg`);
+      if (Math.abs(targetRX - currentRX) > 0.03 || Math.abs(targetRY - currentRY) > 0.03) {
+        rafId = requestAnimationFrame(lerpTilt);
+      } else {
+        rafId = null;
+      }
+    };
+
+    const kick = () => {
+      if (!rafId) rafId = requestAnimationFrame(lerpTilt);
+    };
+
+    heroDevice.addEventListener("pointermove", (e) => {
+      heroDevice.classList.add("interacting");
+      const rect = heroDevice.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+      targetRY = (x - 0.5) * 18;
+      targetRX = (0.5 - y) * 14;
+      heroDevice.style.setProperty("--sx", `${(x * 100).toFixed(1)}%`);
+      heroDevice.style.setProperty("--sy", `${(y * 100).toFixed(1)}%`);
+      kick();
+    });
+
+    heroDevice.addEventListener("pointerleave", () => {
+      heroDevice.classList.remove("interacting");
+      targetRX = 0;
+      targetRY = 0;
+      heroDevice.style.setProperty("--sx", "50%");
+      heroDevice.style.setProperty("--sy", "25%");
+      kick();
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     6. Device Segmented Control with Spring Sliding Pill
+     ------------------------------------------------------------------------ */
+  const segWrap = document.querySelector(".seg-apple");
+  const segButtons = Array.from(document.querySelectorAll(".seg-apple button"));
+  const panes = {
+    patient: document.getElementById("pane-patient"),
+    gradcam: document.getElementById("pane-gradcam"),
+    doctor: document.getElementById("pane-doctor"),
+  };
+
+  // Add pulsing radar ring inside every .scan-box
+  document.querySelectorAll(".scan-box").forEach((box) => {
+    if (!box.querySelector(".scan-pulse")) {
+      const pulse = document.createElement("span");
+      pulse.className = "scan-pulse";
+      box.appendChild(pulse);
     }
   });
-}, { threshold: 0.14 });
 
-document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+  if (segWrap && segButtons.length) {
+    const thumb = document.createElement("div");
+    thumb.className = "seg-thumb";
+    segWrap.prepend(thumb);
 
-function animateCount(el) {
-  const target = parseFloat(el.dataset.count);
-  const prefix = el.dataset.prefix || '';
-  const suffix = el.dataset.suffix || '';
-  const decimals = parseInt(el.dataset.decimals || '0', 10);
-  const start = performance.now();
-  const duration = 1050;
+    const activateTab = (idx) => {
+      segButtons.forEach((btn, i) => btn.classList.toggle("active", i === idx));
+      thumb.style.transform = `translateX(${idx * 100}%)`;
+      const key = segButtons[idx].dataset.tab;
+      Object.entries(panes).forEach(([k, pane]) => {
+        if (!pane) return;
+        if (k === key) {
+          pane.classList.remove("hidden");
+          // Re-trigger pane entrance animation
+          pane.style.animation = "none";
+          void pane.offsetWidth;
+          pane.style.animation = "";
+        } else {
+          pane.classList.add("hidden");
+        }
+      });
+    };
 
-  function step(now) {
-    const t = Math.min(1, (now - start) / duration);
-    const eased = 1 - Math.pow(1 - t, 4);
-    el.textContent = `${prefix}${(target * eased).toFixed(decimals)}${suffix}`;
-    if (t < 1) requestAnimationFrame(step);
+    segButtons.forEach((btn, idx) => {
+      btn.addEventListener("click", () => activateTab(idx));
+    });
+    activateTab(0);
   }
-  requestAnimationFrame(step);
-}
 
-// 3. 3D Mouse Tilt on Titanium iPhone Mockup
-const deviceStage = document.getElementById('heroDevice');
-if (deviceStage) {
-  deviceStage.addEventListener('mousemove', (e) => {
-    const rect = deviceStage.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    deviceStage.style.transform = `rotateY(${x * 12}deg) rotateX(${-y * 10}deg) translateY(-4px)`;
+  /* ------------------------------------------------------------------------
+     7. Bento Card Cursor Spotlight
+     ------------------------------------------------------------------------ */
+  document.querySelectorAll(".bento-card").forEach((card) => {
+    card.addEventListener("pointermove", (e) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${((e.clientX - rect.left) / rect.width) * 100}%`);
+      card.style.setProperty("--my", `${((e.clientY - rect.top) / rect.height) * 100}%`);
+    });
   });
-  deviceStage.addEventListener('mouseleave', () => {
-    deviceStage.style.transform = 'rotateY(0deg) rotateX(0deg) translateY(0)';
-  });
-}
 
-// 4. Cursor-tracking spotlight on Bento cards
-document.querySelectorAll('.bento-card').forEach((card) => {
-  card.addEventListener('mousemove', (e) => {
-    const rect = card.getBoundingClientRect();
-    card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-    card.style.setProperty('--my', `${e.clientY - rect.top}px`);
-  });
-});
-
-// 5. Device mockup tab switch
-function switchDeviceTab(tab) {
-  ['patient', 'gradcam', 'doctor'].forEach((k) => {
-    const pane = document.getElementById('pane-' + k);
-    const btn = document.getElementById('t-' + k);
-    if (pane) pane.classList.toggle('hidden', k !== tab);
-    if (btn) btn.classList.toggle('active', k === tab);
-  });
-}
-
-document.querySelectorAll('[data-tab]').forEach((btn) => {
-  btn.addEventListener('click', () => switchDeviceTab(btn.dataset.tab));
-});
-
-// 6. Sticky Story Step Synchronization
-const storySteps = document.querySelectorAll('.story-step');
-const storyTitle = document.getElementById('storyScreenTitle');
-const storyDesc = document.getElementById('storyScreenDesc');
-const storyBadge = document.getElementById('storyScreenBadge');
-const storyData = {
-  1: { badge: 'ADIM 01 • KALİTE DENETİMİ', title: 'OpenCV Netlik & Işık Kontrolü', desc: 'Bulanık veya aşırı parlak görüntüler analize girmeden elenir; hasta net çekim için yönlendirilir.' },
-  2: { badge: 'ADIM 02 • EFFICIENTNET-B2', title: '4-Yönlü TTA + Grad-CAM XAI', desc: 'Model 4 farklı açıdan değerlendirme yapar, T=1.5 ile kalibre edilir ve odak haritası üretir.' },
-  3: { badge: 'ADIM 03 • HEKİM TRİYAJI', title: 'Zaman İçi Takip & MHRS', desc: 'Hekim önceki ve güncel lezyonu yan yana inceler; son öncelik kararını verir ve hastayı yönlendirir.' }
-};
-
-function activateStory(stepNum) {
-  storySteps.forEach((s) => s.classList.toggle('active-step', s.dataset.step === String(stepNum)));
-  const d = storyData[stepNum];
-  if (d && storyTitle && storyDesc && storyBadge) {
-    storyBadge.textContent = d.badge;
-    storyTitle.textContent = d.title;
-    storyDesc.textContent = d.desc;
+  /* ------------------------------------------------------------------------
+     8. Magnetic Micro-Hover on Primary Pills
+     ------------------------------------------------------------------------ */
+  if (!prefersReduced) {
+    document.querySelectorAll(".btn-pill, .nav-cta").forEach((btn) => {
+      btn.addEventListener("pointermove", (e) => {
+        const rect = btn.getBoundingClientRect();
+        const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.14;
+        const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.22;
+        btn.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+      });
+      btn.addEventListener("pointerleave", () => {
+        btn.style.transform = "";
+      });
+    });
   }
-}
 
-storySteps.forEach((s) => {
-  s.addEventListener('click', () => activateStory(s.dataset.step));
-});
+  /* ------------------------------------------------------------------------
+     9. Sticky Split Story Synchronization
+     ------------------------------------------------------------------------ */
+  const storyData = {
+    "1": {
+      badge: "ADIM 01 • KALİTE DENETİMİ",
+      title: "OpenCV Netlik & Işık Kontrolü",
+      desc: "Bulanık, aşırı parlak veya düşük aydınlatmalı kareler modele ulaşmadan elenir; hasta tek dokunuşla yeniden çekime yönlendirilir.",
+      mode: "mode-1",
+      tag: "Netlik Uygun • Işık Dengeli",
+    },
+    "2": {
+      badge: "ADIM 02 • DERİN ÖĞRENME",
+      title: "EfficientNet-B2 + 4-Yönlü TTA",
+      desc: "260×260 çözünürlükte 4-yönlü Test-Time Augmentation, sıcaklık ölçekleme (T=1.5) ve görsel Grad-CAM odak haritası üretilir.",
+      mode: "mode-2",
+      tag: "Grad-CAM Odak Haritası • ECE 0.0285",
+    },
+    "3": {
+      badge: "ADIM 03 • KLİNİK FÜZYON",
+      title: "Anamnez Skoru & Hekim Konsolu",
+      desc: "Büyüme, kanama veya renk değişimi gibi semptomlar görüntü skoruyla birleşir; uzman hekim zaman içi farkları yan yana değerlendirir.",
+      mode: "mode-3",
+      tag: "Triyaj Füzyonu • MHRS Ön Raporu",
+    },
+  };
 
-const storyObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      activateStory(entry.target.dataset.step);
+  const storySteps = Array.from(document.querySelectorAll(".story-step"));
+  const badgeEl = document.getElementById("storyScreenBadge");
+  const titleEl = document.getElementById("storyScreenTitle");
+  const descEl = document.getElementById("storyScreenDesc");
+  const stickyCard = document.querySelector(".story-sticky .bento-card");
+  const stickyScan = document.querySelector(".story-sticky .scan-box");
+
+  // Inject step progress bar into sticky card
+  let stepDots = null;
+  if (stickyCard && badgeEl) {
+    stepDots = document.createElement("div");
+    stepDots.className = "story-progress-dots";
+    stepDots.innerHTML = `<span class="done"></span><span></span><span></span>`;
+    stickyCard.insertBefore(stepDots, badgeEl);
+  }
+
+  let currentStory = "1";
+  const setStoryStep = (stepKey) => {
+    const info = storyData[stepKey];
+    if (!info) return;
+    currentStory = stepKey;
+
+    storySteps.forEach((s) => s.classList.toggle("active-step", s.dataset.step === stepKey));
+
+    if (stepDots) {
+      const idx = parseInt(stepKey, 10);
+      Array.from(stepDots.children).forEach((sp, i) => sp.classList.toggle("done", i < idx));
     }
+
+    if (badgeEl && titleEl && descEl) {
+      badgeEl.textContent = info.badge;
+      titleEl.textContent = info.title;
+      descEl.textContent = info.desc;
+      [badgeEl, titleEl, descEl].forEach((el) => {
+        el.classList.remove("swap-fade");
+        void el.offsetWidth;
+        el.classList.add("swap-fade");
+      });
+    }
+
+    if (stickyScan) {
+      stickyScan.classList.remove("mode-1", "mode-2", "mode-3");
+      stickyScan.classList.add(info.mode);
+      stickyScan.childNodes.forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE) node.textContent = info.tag;
+      });
+    }
+  };
+
+  storySteps.forEach((step) => {
+    step.addEventListener("click", () => setStoryStep(step.dataset.step));
   });
-}, { threshold: 0.65 });
-storySteps.forEach((s) => storyObserver.observe(s));
 
-// 7. 13-class interactive explorer
-const classes13 = [
-  { code: 'mel', name: 'Melanom Şüphesi', risk: 'Yüksek Öncelik', f1: '0.6161', desc: 'Melanositlerden gelişen yüksek riskli pigmentli lezyon şüphesi. Erken dermoskopik muayene önceliklidir.' },
-  { code: 'bcc', name: 'Bazal Hücreli Karsinom', risk: 'Yüksek Öncelik', f1: '0.8102', desc: 'En sık görülen malign deri tümörü şüphesi. İyileşmeyen yara veya parlak nodül şeklinde görülebilir.' },
-  { code: 'akiec', name: 'Aktinik Keratoz / İEK', risk: 'Yüksek Öncelik', f1: '0.7467', desc: 'Güneş hasarına bağlı prekanseröz veya intraepitelyal pürüzlü lezyon grubu.' },
-  { code: 'bkl', name: 'Benign Keratoz Benzeri', risk: 'Orta / Takip', f1: '0.7184', desc: 'Genellikle iyi huylu seboreik keratoz veya solar lentigo grubu.' },
-  { code: 'df', name: 'Dermatofibrom', risk: 'Orta / Takip', f1: '0.7626', desc: 'Dermal yerleşimli, çoğunlukla iyi huylu sert nodüler cilt lezyonu.' },
-  { code: 'nv', name: 'Melanositik Nevüs (Ben)', risk: 'Düşük Öncelik', f1: '0.9018', desc: 'Sıradan iyi huylu pigmentli ben grubu. ABCDE değişimi yoksa rutin gözlem yeterlidir.' },
-  { code: 'vasc', name: 'Vasküler Lezyon', risk: 'Orta / Takip', f1: '0.8153', desc: 'Anjiyom veya hemanjiyom gibi damarsal kökenli kırmızı ve mor lezyonlar.' },
-  { code: 'acne', name: 'Akne / Sivilce', risk: 'Düşük Öncelik', f1: '0.9167', desc: 'Pilosebase ünite kaynaklı inflamatuar veya komedonal akne bulgusu.' },
-  { code: 'eczema', name: 'Egzama / Dermatit', risk: 'Belirtiye Bağlı', f1: '0.7444', desc: 'Kızarıklık, kuruluk ve kaşıntı ile seyreden yüzeysel inflamatuar bulgu.' },
-  { code: 'infectious', name: 'Enfeksiyöz / Mantar', risk: 'Belirtiye Bağlı', f1: '0.7439', desc: 'Mantar, bakteriyel veya viral yüzeysel deri enfeksiyonu şüphesi.' },
-  { code: 'psoriasis', name: 'Psoriasis (Sedef)', risk: 'Belirtiye Bağlı', f1: '0.7672', desc: 'Keskin sınırlı eritemli skuamlı plaklarla seyreden dermatoz.' },
-  { code: 'warts', name: 'Verruka (Siğil)', risk: 'Düşük Öncelik', f1: '0.7970', desc: 'HPV ilişkili iyi huylu epidermal proliferasyon.' },
-  { code: 'normal', name: 'Normal Cilt', risk: 'Düşük Öncelik', f1: '0.9761', desc: 'Belirgin patolojik lezyon izlenmeyen sağlıklı cilt görünümü.' }
-];
+  if (storySteps.length) {
+    const storyObserver = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible && visible.target.dataset.step !== currentStory) {
+          setStoryStep(visible.target.dataset.step);
+        }
+      },
+      { threshold: [0.35, 0.65], rootMargin: "-15% 0px -30% 0px" }
+    );
+    storySteps.forEach((s) => storyObserver.observe(s));
+    setStoryStep("1");
+  }
 
-const pillsContainer = document.getElementById('classPills');
-const titleEl = document.getElementById('clsTitle');
-const metaEl = document.getElementById('clsMeta');
-const descEl = document.getElementById('clsDesc');
+  /* ------------------------------------------------------------------------
+     10. Dark Apple 13-Class Explorer with Dynamic F1 Bar & Risk Badge
+     ------------------------------------------------------------------------ */
+  const classes = [
+    {
+      code: "mel",
+      name: "Melanom",
+      f1: 0.6161,
+      risk: "high",
+      riskLabel: "Yüksek Öncelik",
+      meta: "mel • Recall %65.28 • Kritik Onkolojik Sınıf",
+      desc: "Asimetri, sınır düzensizliği ve renk değişimi açısından en yüksek klinik önceliğe sahip cilt lezyonu sınıfı.",
+    },
+    {
+      code: "bcc",
+      name: "Bazal Hücreli Karsinom",
+      f1: 0.8102,
+      risk: "high",
+      riskLabel: "Yüksek Öncelik",
+      meta: "bcc • Test F1: 0.8102 • Malign Epitelyal Lezyon",
+      desc: "Genellikle inci benzeri parlak nodül veya iyileşmeyen yara görünümünde ortaya çıkan yaygın cilt kanseri türü.",
+    },
+    {
+      code: "akiec",
+      name: "Aktinik Keratoz",
+      f1: 0.7467,
+      risk: "high",
+      riskLabel: "Yüksek Öncelik",
+      meta: "akiec • Test F1: 0.7467 • Prekanseröz Bulgu",
+      desc: "Kronik güneş hasarıyla ilişkili, zamanla skuamöz hücreli karsinoma dönüşme riski taşıyabilen kabuklu lezyonlar.",
+    },
+    {
+      code: "bkl",
+      name: "Benign Keratoz",
+      f1: 0.7184,
+      risk: "low",
+      riskLabel: "Düşük Risk",
+      meta: "bkl • Test F1: 0.7184 • İyi Huylu Lezyon",
+      desc: "Seboreik keratoz ve solar lentigo gibi iyi huylu, çoğu zaman pürüzlü veya pigmentli yüzeyli oluşumlar.",
+    },
+    {
+      code: "nv",
+      name: "Melanositik Nevüs",
+      f1: 0.9018,
+      risk: "low",
+      riskLabel: "Düşük Risk",
+      meta: "nv • Test F1: 0.9018 • İyi Huylu Ben",
+      desc: "Düzenli sınırlı ve homojen renkli klasik benler; zaman içindeki şekil/renk değişimleri anamnezle izlenir.",
+    },
+    {
+      code: "df",
+      name: "Dermatofibrom",
+      f1: 0.7626,
+      risk: "low",
+      riskLabel: "Düşük Risk",
+      meta: "df • Test F1: 0.7626 • İyi Huylu Nodül",
+      desc: "Genellikle sert, küçük ve kubbe şeklinde hissedilen iyi huylu bağ dokusu nodülleri.",
+    },
+    {
+      code: "vasc",
+      name: "Vasküler Lezyon",
+      f1: 0.8153,
+      risk: "medium",
+      riskLabel: "Orta Öncelik",
+      meta: "vasc • Test F1: 0.8153 • Damarsal Bulgu",
+      desc: "Hemanjiyom ve anjiyokeratom gibi kırmızı-mor tonlarda gözlemlenen damarsal kaynaklı lezyonlar.",
+    },
+    {
+      code: "acne",
+      name: "Akne",
+      f1: 0.9167,
+      risk: "low",
+      riskLabel: "Düşük Risk",
+      meta: "acne • Test F1: 0.9167 • İnflamatuar Durum",
+      desc: "Komedon, papül veya püstül görünümünde seyreden yaygın foliküler cilt inflamasyonu.",
+    },
+    {
+      code: "eczema",
+      name: "Egzama",
+      f1: 0.7444,
+      risk: "medium",
+      riskLabel: "Orta Öncelik",
+      meta: "eczema • Test F1: 0.7444 • Dermatit",
+      desc: "Kaşıntı, kızarıklık, kuruluk ve zaman zaman pullanma ile karakterize inflamatuar cilt tablosu.",
+    },
+    {
+      code: "psoriasis",
+      name: "Sedef (Psoriasis)",
+      f1: 0.7672,
+      risk: "medium",
+      riskLabel: "Orta Öncelik",
+      meta: "psoriasis • Test F1: 0.7672 • Kronik Plak",
+      desc: "Keskin sınırlı eritemli zemin üzerinde gümüşi kepeklenme ile seyreden kronik inflamatuar dermatit.",
+    },
+    {
+      code: "infectious",
+      name: "Enfeksiyöz Lezyon",
+      f1: 0.7439,
+      risk: "medium",
+      riskLabel: "Orta Öncelik",
+      meta: "infectious • Test F1: 0.7439 • Mikrobiyal",
+      desc: "Mantar, bakteriyel veya viral kaynaklı olabilen ve klinik muayene gerektiren cilt enfeksiyonları.",
+    },
+    {
+      code: "warts",
+      name: "Siğil (Verruka)",
+      f1: 0.7970,
+      risk: "low",
+      riskLabel: "Düşük Risk",
+      meta: "warts • Test F1: 0.7970 • Viral Papül",
+      desc: "Yüzeyi pürüzlü, sert ve genellikle iyi huylu epidermal büyümeler.",
+    },
+    {
+      code: "normal",
+      name: "Sağlıklı Cilt",
+      f1: 0.9761,
+      risk: "low",
+      riskLabel: "Düşük Risk",
+      meta: "normal • Test F1: 0.9761 • Kontrol Sınıfı",
+      desc: "Görünür bir dermatolojik anomali veya lezyon bulgusu içermeyen referans cilt görüntüleri.",
+    },
+  ];
 
-function selectClass(i) {
-  const c = classes13[i];
-  pillsContainer.replaceChildren();
-  classes13.forEach((x, idx) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'apple-pill' + (idx === i ? ' active' : '');
-    btn.textContent = x.code;
-    btn.addEventListener('click', () => selectClass(idx));
-    pillsContainer.appendChild(btn);
-  });
-  titleEl.textContent = `${c.name} (${c.code})`;
-  metaEl.textContent = `Test F1: ${c.f1} • ${c.risk}`;
-  descEl.textContent = c.desc;
-}
-selectClass(0);
+  const pillsWrap = document.getElementById("classPills");
+  const clsMeta = document.getElementById("clsMeta");
+  const clsTitle = document.getElementById("clsTitle");
+  const clsDesc = document.getElementById("clsDesc");
+
+  let f1Fill = null;
+  let f1Val = null;
+  let riskBadge = null;
+
+  if (clsDesc && clsDesc.parentElement) {
+    const extra = document.createElement("div");
+    extra.className = "cls-extra";
+    extra.innerHTML = `
+      <div class="cls-bar-wrap">
+        <div class="cls-bar-label">
+          <span>Hibrit v3 Test F1 Başarımı</span>
+          <strong id="clsF1Text">0.0000</strong>
+        </div>
+        <div class="cls-bar-track">
+          <div class="cls-bar-fill" id="clsF1Fill"></div>
+        </div>
+      </div>
+      <span class="risk-badge" id="clsRiskBadge"></span>
+    `;
+    clsDesc.parentElement.appendChild(extra);
+    f1Fill = document.getElementById("clsF1Fill");
+    f1Val = document.getElementById("clsF1Text");
+    riskBadge = document.getElementById("clsRiskBadge");
+  }
+
+  const selectClass = (item, btn) => {
+    document.querySelectorAll(".cls-pill").forEach((p) => p.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+
+    if (clsMeta && clsTitle && clsDesc) {
+      clsMeta.textContent = item.meta;
+      clsTitle.textContent = item.name;
+      clsDesc.textContent = item.desc;
+      [clsMeta, clsTitle, clsDesc].forEach((el) => {
+        el.classList.remove("swap-fade");
+        void el.offsetWidth;
+        el.classList.add("swap-fade");
+      });
+    }
+
+    if (f1Fill && f1Val) {
+      f1Val.textContent = item.f1.toFixed(4);
+      f1Fill.style.width = `${(item.f1 * 100).toFixed(1)}%`;
+    }
+
+    if (riskBadge) {
+      riskBadge.className = `risk-badge risk-${item.risk}`;
+      riskBadge.textContent = item.riskLabel;
+    }
+  };
+
+  if (pillsWrap) {
+    classes.forEach((item, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cls-pill";
+      btn.textContent = item.name;
+      btn.addEventListener("click", () => selectClass(item, btn));
+      pillsWrap.appendChild(btn);
+      if (idx === 0) selectClass(item, btn);
+    });
+  }
+})();
