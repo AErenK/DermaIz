@@ -1,0 +1,79 @@
+appId: com.dermaiz.app
+---
+# Dermaİz Android Kayıt Ekranı Fonksiyonel Testi
+# Çalıştırma: maestro --platform android test maestro/register_flow_android.yaml
+
+- launchApp
+- scrollUntilVisible:
+    element: "Yeni Hesap Oluştur"
+    direction: DOWN
+- tapOn: "Yeni Hesap Oluştur"
+- assertVisible: "Dermaİz Hesabı Oluştur"
+
+# 1. Hasta / Hekim rol geçişi ve alan kontrolü (küçük ekranlarda kaydırma dahil)
+- tapOn: "Hekim Kaydı"
+- assertVisible: ".*Hekim & Kurum Bilgileri.*"
+- scrollUntilVisible:
+    element: "Hastane / Kurum Adı"
+    direction: DOWN
+    visibilityPercentage: 50
+    centerElement: true
+- scrollUntilVisible:
+    element: "Diploma / ÇKYS Tescil No"
+    direction: DOWN
+    visibilityPercentage: 50
+    centerElement: true
+- scrollUntilVisible:
+    element: "Hasta Kaydı"
+    direction: UP
+    visibilityPercentage: 50
+    centerElement: true
+- tapOn: "Hasta Kaydı"
+- assertVisible: ".*Kişisel Bilgiler.*"
+- scrollUntilVisible:
+    element: "Yaş"
+    direction: DOWN
+    visibilityPercentage: 50
+    centerElement: true
+- assertVisible: "Cinsiyet"
+
+# 2. Şehir seçici aç/ara/kapat testi
+- scrollUntilVisible:
+    element: "Değiştir"
+    direction: UP
+    visibilityPercentage: 50
+    centerElement: true
+- tapOn: "Değiştir"
+- assertVisible: "Şehir Seçin"
+- tapOn: "Şehir ara..."
+- inputText: "Konya"
+- hideKeyboard
+- tapOn: "Konya"
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible: "Konya"
+- hideKeyboard
+
+# 3. Eksik / hatalı ad soyad doğrulama testi
+- scrollUntilVisible:
+    element: "Kayıt Ol"
+    direction: DOWN
+    speed: 60
+    visibilityPercentage: 50
+    centerElement: true
+    timeout: 25000
+- tapOn: "Kayıt Ol"
+- extendedWaitUntil:
+    visible: ".*ad ve soyadınızı.*"
+    timeout: 8000
+
+# 4. Geri dönüş kontrolü
+- scrollUntilVisible:
+    element: "← Giriş"
+    direction: UP
+    speed: 60
+    visibilityPercentage: 50
+    centerElement: true
+    timeout: 20000
+- tapOn: "← Giriş"
+- assertVisible: "Dermaİz"

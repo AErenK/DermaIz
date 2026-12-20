@@ -1,0 +1,37 @@
+appId: com.dermaiz.app.DermaIzEren
+---
+# Dermaİz iOS Kayıt Ekranı Fonksiyonel Testi
+# Çalıştırma: maestro --platform ios test maestro/register_flow_ios.yaml
+
+- launchApp
+- tapOn: "Yeni Hesap Oluştur"
+- assertVisible: "Yeni Hesap"
+
+# 1. Hasta / Hekim rol geçişi ve alan kontrolü
+- tapOn: "Hekim Hesabı"
+- assertVisible: "Hastane / Kurum Adı"
+- assertVisible: "Diploma / ÇKYS Tescil No"
+- tapOn: "Hasta Hesabı"
+- assertVisible: "Yaş"
+- assertVisible: "Cinsiyet"
+
+# 2. Şehir seçici testi
+- tapOn: "Bulunduğunuz Şehir"
+- assertVisible: "Şehir Seçin"
+- tapOn: "Şehir ara..."
+- inputText: "Konya"
+- tapOn: "Konya"
+- assertVisible: "Konya"
+
+# 3. Eksik ad soyad doğrulama testi
+- scrollUntilVisible:
+    element: "Kayıt Ol"
+    direction: DOWN
+- tapOn: "Kayıt Ol"
+- extendedWaitUntil:
+    visible: ".*ad ve soyadınızı.*"
+    timeout: 5000
+
+# 4. Kapat ve giriş ekranına dönüş
+- tapOn: "Kapat"
+- assertVisible: "Dermaİz"

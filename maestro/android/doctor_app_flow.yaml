@@ -1,0 +1,34 @@
+appId: com.dermaiz.app
+---
+# Dermaİz Android Hekim Paneli E2E Duman Testi
+# Çalıştırma:
+# maestro --platform android test \
+#   -e DERMAIZ_DOCTOR_EMAIL="hekim@kurum.com" \
+#   -e DERMAIZ_DOCTOR_PASSWORD="sifreniz" \
+#   maestro/doctor_app_flow_android.yaml
+
+- launchApp:
+    stopApp: true
+
+- assertVisible: "Dermaİz"
+- tapOn: "Hekim Girişi"
+- tapOn: "Kurum E-Postası"
+- inputText: "${DERMAIZ_DOCTOR_EMAIL}"
+- tapOn: "Şifre"
+- inputText: "${DERMAIZ_DOCTOR_PASSWORD}"
+- hideKeyboard
+- tapOn: "Giriş Yap"
+
+- extendedWaitUntil:
+    visible: "Vakalar"
+    timeout: 15000
+
+- tapOn: "Özet"
+- tapOn: "Profil"
+- scrollUntilVisible:
+    element: "Oturumu Kapat"
+    direction: DOWN
+- tapOn: "Oturumu Kapat"
+- extendedWaitUntil:
+    visible: "Dermaİz"
+    timeout: 10000

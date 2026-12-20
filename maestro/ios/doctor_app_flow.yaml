@@ -1,0 +1,51 @@
+appId: com.dermaiz.app.DermaIzEren
+---
+# Dermaİz iOS Hekim Paneli E2E Duman Testi
+# Çalıştırma:
+# maestro --platform ios test \
+#   -e DERMAIZ_DOCTOR_EMAIL="maestro.hekim@dermaiz.test" \
+#   -e DERMAIZ_DOCTOR_PASSWORD="DermaIz2026!" \
+#   maestro/doctor_app_flow_ios.yaml
+
+- launchApp:
+    stopApp: true
+
+- assertVisible: "Dermaİz"
+- tapOn: "Hekim Girişi"
+- tapOn: "Kurum E-Postası"
+- inputText: "${DERMAIZ_DOCTOR_EMAIL}"
+- tapOn: "Şifre"
+- inputText: "${DERMAIZ_DOCTOR_PASSWORD}"
+- tapOn: "Dermaİz"
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn: "Giriş Yap"
+
+# iOS "Parolayı Kaydet" / "Save Password" uyarısı çıkarsa kapat
+- runFlow:
+    when:
+      visible: "Parolayı Kaydet|Save Password|Şifreyi Kaydet|Şimdi Değil|Not Now|Kaydetme|Don't Save|Bu Uygulama İçin Asla"
+    commands:
+      - tapOn:
+          text: "Şimdi Değil|Not Now|Kaydetme|Don't Save|Bu Uygulama İçin Asla"
+          optional: true
+
+- extendedWaitUntil:
+    visible: "Vakalar"
+    timeout: 15000
+- assertVisible: "Hekim Triyaj Paneli"
+
+- tapOn: "Özet"
+- assertVisible: "Klinik Özet"
+
+- tapOn: "Profil"
+- assertVisible: "Hekim Profili"
+- scrollUntilVisible:
+    element: "Çıkış Yap"
+    direction: DOWN
+    visibilityPercentage: 50
+    centerElement: true
+- tapOn: "Çıkış Yap"
+- extendedWaitUntil:
+    visible: "Dermaİz"
+    timeout: 10000

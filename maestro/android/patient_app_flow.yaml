@@ -1,0 +1,77 @@
+appId: com.dermaiz.app
+---
+# Dermaİz Android Hasta Uygulama İçi Tam E2E Testi
+# Çalıştırma:
+# maestro --platform android test \
+#   -e DERMAIZ_EMAIL="ornek@mail.com" \
+#   -e DERMAIZ_PASSWORD="sifreniz" \
+#   maestro/patient_app_flow_android.yaml
+
+- launchApp:
+    stopApp: true
+
+# 1. Giriş Yap
+- assertVisible: "Dermaİz"
+- tapOn: "Hasta Girişi"
+- tapOn: "E-Posta Adresi"
+- inputText: "${DERMAIZ_EMAIL}"
+- tapOn: "Şifre"
+- inputText: "${DERMAIZ_PASSWORD}"
+- hideKeyboard
+- tapOn: "Giriş Yap"
+
+# 2. Ana Sayfa Kontrolleri
+- extendedWaitUntil:
+    visible: "Ana Sayfa"
+    timeout: 15000
+- assertVisible: "Yeni Cilt Analizi Başlat"
+- assertVisible: "Fotoğraf Yükle ve Başla"
+- scrollUntilVisible:
+    element: "ABCDE Cilt Kontrol Rehberi"
+    direction: DOWN
+
+# 3. Hekimler Sekmesi ve Arama / Filtre
+- tapOn: "Hekimler"
+- assertVisible: "Hastane & Hekimler"
+- assertVisible: "Şehrinize Göre Hekim & Hastane Bul"
+- tapOn: "Tümü"
+- tapOn: "Hekim adı veya hastane ara..."
+- inputText: "Konya"
+- hideKeyboard
+- tapOn: "Konya"
+- eraseText: 10
+- hideKeyboard
+
+# 4. Analizlerim Sekmesi ve Durum Filtreleri
+- tapOn: "Analizlerim"
+- assertVisible: "Analiz Geçmişim"
+- tapOn: "Bekleyen"
+- tapOn: "İncelenen"
+- tapOn: "Tümü"
+
+# 5. Profil Sekmesi: Sağlık Profili, Tema, KVKK ve Çıkış
+- tapOn: "Profil"
+- assertVisible: "Profil & Konum"
+- scrollUntilVisible:
+    element: "Dermatolojik & Sağlık Profili"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Görünüm & Detaylı Ayarlar"
+    direction: DOWN
+- tapOn: "Koyu"
+- tapOn: "Sistem"
+- scrollUntilVisible:
+    element: "KVKK & Akademik Bilgilendirme Metni"
+    direction: DOWN
+- tapOn: "KVKK & Akademik Bilgilendirme Metni"
+- assertVisible: "KVKK & Akademik Bilgilendirme"
+- tapOn: "Anladım"
+
+# 6. Oturumu Kapat
+- scrollUntilVisible:
+    element: "Oturumu Kapat"
+    direction: DOWN
+- tapOn: "Oturumu Kapat"
+- extendedWaitUntil:
+    visible: "Dermaİz"
+    timeout: 10000

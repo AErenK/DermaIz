@@ -351,6 +351,11 @@ struct LoginView: View {
                     }
                     .padding(.horizontal, 22)
                 }
+                .scrollDismissesKeyboard(.interactively)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    focusedField = nil
+                }
             }
             .navigationBarHidden(true)
             .sheet(isPresented: $showRegister) {

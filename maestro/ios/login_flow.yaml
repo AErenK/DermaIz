@@ -1,0 +1,63 @@
+appId: com.dermaiz.app.DermaIzEren
+---
+# Dermaİz iOS Giriş Ekranı Fonksiyonel Testi
+# Çalıştırma: maestro --platform ios test maestro/login_flow_ios.yaml
+
+- launchApp:
+    stopApp: true
+- assertVisible: "Dermaİz"
+- assertVisible: "Hasta Girişi"
+- assertVisible: "Hekim Girişi"
+
+# 1. Rol geçiş testi (Liquid Glass kayar sekme)
+- tapOn: "Hekim Girişi"
+- assertVisible: "Kurum E-Postası"
+- tapOn: "Hasta Girişi"
+- assertVisible: "E-Posta Adresi"
+
+# 2. Hatalı e-posta doğrulama testi
+- tapOn: "E-Posta Adresi"
+- inputText: "gecersiz-mail"
+- tapOn: "Şifre"
+- inputText: "123456"
+# Klavyeyi kapatıp animasyonun bitmesini bekle
+- tapOn: "Dermaİz"
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    text: "Şimdi Değil|Not Now|Kaydetme|Don't Save"
+    optional: true
+- tapOn: "Giriş Yap"
+- extendedWaitUntil:
+    visible: ".*geçerli bir e-posta.*"
+    timeout: 10000
+
+# 3. Kısa şifre doğrulama testi (temiz başlatma)
+- launchApp:
+    stopApp: true
+- assertVisible: "Dermaİz"
+- tapOn: "E-Posta Adresi"
+- inputText: "test@example.com"
+- tapOn: "Şifre"
+- inputText: "123"
+- tapOn: "Dermaİz"
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    text: "Şimdi Değil|Not Now|Kaydetme|Don't Save"
+    optional: true
+- tapOn: "Giriş Yap"
+- extendedWaitUntil:
+    visible: ".*en az 6 karakter.*"
+    timeout: 10000
+
+# 4. Kayıt ekranına geçiş ve geri dönüş testi
+- scrollUntilVisible:
+    element: "Yeni Hesap Oluştur"
+    direction: DOWN
+    visibilityPercentage: 50
+    centerElement: true
+- tapOn: "Yeni Hesap Oluştur"
+- assertVisible: "Yeni Hesap"
+- tapOn: "Kapat"
+- assertVisible: "Dermaİz"

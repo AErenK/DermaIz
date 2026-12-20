@@ -1,0 +1,86 @@
+appId: com.dermaiz.app.DermaIzEren
+---
+# Dermaİz iOS Hasta Uygulama İçi Tam E2E Testi
+# Çalıştırma:
+# maestro --platform ios test \
+#   -e DERMAIZ_EMAIL="maestro.hasta@dermaiz.test" \
+#   -e DERMAIZ_PASSWORD="DermaIz2026!" \
+#   maestro/patient_app_flow_ios.yaml
+
+- launchApp:
+    stopApp: true
+
+# 1. Giriş Yap
+- assertVisible: "Dermaİz"
+- tapOn: "Hasta Girişi"
+- tapOn: "E-Posta Adresi"
+- inputText: "${DERMAIZ_EMAIL}"
+- tapOn: "Şifre"
+- inputText: "${DERMAIZ_PASSWORD}"
+- tapOn: "Dermaİz"
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn: "Giriş Yap"
+
+# iOS "Parolayı Kaydet" / "Save Password" uyarısı çıkarsa kapat
+- runFlow:
+    when:
+      visible: "Parolayı Kaydet|Save Password|Şifreyi Kaydet|Şimdi Değil|Not Now|Kaydetme|Don't Save|Bu Uygulama İçin Asla"
+    commands:
+      - tapOn:
+          text: "Şimdi Değil|Not Now|Kaydetme|Don't Save|Bu Uygulama İçin Asla"
+          optional: true
+
+# 2. Ana Sayfa Kontrolleri
+- extendedWaitUntil:
+    visible: "Ana Sayfa"
+    timeout: 15000
+- assertVisible: "Yeni Cilt Analizi"
+- assertVisible: "Analizi Başlat"
+- scrollUntilVisible:
+    element: "ABCDE Kontrol Rehberi"
+    direction: DOWN
+    visibilityPercentage: 50
+    centerElement: true
+
+# 3. Hekimler Sekmesi
+- tapOn: "Hekimler"
+- extendedWaitUntil:
+    visible: "Hekimler"
+    timeout: 10000
+
+# 4. Analizlerim Sekmesi
+- tapOn: "Analizlerim"
+- extendedWaitUntil:
+    visible: "Analizlerim"
+    timeout: 10000
+
+# 5. Profil Sekmesi: Sağlık Özeti, Tema, Ayarlar ve Çıkış
+- tapOn: "Profil"
+- assertVisible: "Sağlık Profili"
+- assertVisible: "Sağlık & Analiz Özeti"
+- scrollUntilVisible:
+    element: "Görünüm & Ayarlar"
+    direction: DOWN
+    visibilityPercentage: 50
+    centerElement: true
+- tapOn: "Koyu"
+- tapOn: "Sistem"
+- scrollUntilVisible:
+    element: "Tüm Ayarlar, Gizlilik & AI Altyapısı"
+    direction: DOWN
+    visibilityPercentage: 50
+    centerElement: true
+- tapOn: "Tüm Ayarlar, Gizlilik & AI Altyapısı"
+- back
+
+# 6. Çıkış Yap
+- scrollUntilVisible:
+    element: "Çıkış Yap"
+    direction: DOWN
+    visibilityPercentage: 50
+    centerElement: true
+- tapOn: "Çıkış Yap"
+- extendedWaitUntil:
+    visible: "Dermaİz"
+    timeout: 10000

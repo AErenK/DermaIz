@@ -1,0 +1,51 @@
+appId: com.dermaiz.app
+---
+# Dermaİz Android Giriş Ekranı Fonksiyonel Testi
+# Çalıştırma: maestro --platform android test maestro/login_flow.yaml
+
+- launchApp
+- assertVisible: "Dermaİz"
+- assertVisible: "Hasta Girişi"
+- assertVisible: "Hekim Girişi"
+
+# 1. Rol geçiş testi (Liquid Glass kayar sekme)
+- tapOn: "Hekim Girişi"
+- assertVisible: "Kurum E-Postası"
+- tapOn: "Hasta Girişi"
+- assertVisible: "E-Posta Adresi"
+
+# 2. Hatalı e-posta doğrulama testi
+- tapOn: "E-Posta Adresi"
+- inputText: "gecersiz-mail"
+- tapOn: "Şifre"
+- inputText: "123456"
+- hideKeyboard
+- tapOn: "Giriş Yap"
+- scrollUntilVisible:
+    element: ".*geçerli bir e-posta.*"
+    direction: DOWN
+- assertVisible: ".*geçerli bir e-posta.*"
+
+# 3. Kısa şifre doğrulama testi (temiz oturum ile placeholder görünür)
+- launchApp:
+    stopApp: true
+- assertVisible: "Dermaİz"
+- tapOn: "E-Posta Adresi"
+- inputText: "test@example.com"
+- tapOn: "Şifre"
+- inputText: "123"
+- hideKeyboard
+- tapOn: "Giriş Yap"
+- scrollUntilVisible:
+    element: ".*en az 6 karakter.*"
+    direction: DOWN
+- assertVisible: ".*en az 6 karakter.*"
+
+# 4. Kayıt ekranına geçiş ve geri dönüş testi
+- scrollUntilVisible:
+    element: "Yeni Hesap Oluştur"
+    direction: DOWN
+- tapOn: "Yeni Hesap Oluştur"
+- assertVisible: "Dermaİz Hesabı Oluştur"
+- tapOn: "← Giriş"
+- assertVisible: "Dermaİz"
