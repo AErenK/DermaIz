@@ -5,13 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dermaİz — Yapay Zekâ Destekli Cilt Lezyonu Ön Değerlendirme</title>
   <meta name="description" content="EfficientNet-B2 Hibrit v3, Grad-CAM açıklanabilirlik ve klinik anamnez birleşimiyle 13 sınıflı teletriyaj platformu." />
+  <link rel="icon" type="image/png" href="assets/app-icon.png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header>
     <div class="container-wide nav-inner">
-      <a href="#" class="brand">Dermaİz</a>
+      <a href="#" class="brand"><img src="assets/app-icon.png" alt="Dermaİz Logo" class="brand-icon" />Dermaİz</a>
       <nav class="nav-links">
+        <a href="#arayuz">Arayüz</a>
         <a href="#hikaye">Nasıl Çalışır</a>
         <a href="#dogrulama">Doğrulama</a>
         <a href="#siniflar">13 Sınıf</a>
@@ -31,7 +33,7 @@
           Görüntü kalitesi denetimi, kalibre edilmiş EfficientNet-B2 çıkarımı ve klinik anamnezi tek akışta buluşturan teletriyaj sistemi.
         </p>
         <div class="hero-actions reveal delay-2">
-          <a href="#hikaye" class="btn-pill btn-blue">Süreci Keşfet</a>
+          <a href="#arayuz" class="btn-pill btn-blue">Arayüzü İncele</a>
           <a href="#dogrulama" class="btn-pill btn-outline">Klinik Veriler</a>
         </div>
 
@@ -48,7 +50,7 @@
 
                 <div class="screen-pane" id="pane-patient">
                   <div class="mini-card">
-                    <div class="mini-label">Kalite & Anamnez</div>
+                    <div class="mini-label">Kalite &amp; Anamnez</div>
                     <div class="mini-title">Çekim Onaylandı</div>
                     <div class="mini-desc">Netlik ve ışık dengesi uygun. Son 3 ayda büyüme ve renk koyulaşması işaretlendi.</div>
                   </div>
@@ -92,6 +94,144 @@
       </div>
     </section>
 
+    <section class="section-light" id="arayuz">
+      <div class="container">
+        <div class="showcase-head reveal">
+          <div>
+            <h2 class="section-title">Uygulama arayüzünü yakından görün.</h2>
+            <p class="section-lead" style="margin-bottom:0;">Native SwiftUI (iOS) ve Compose Multiplatform (Android) için tasarlanan gerçek Dermaİz ekran akışı.</p>
+          </div>
+          <div class="theme-switch" role="group" aria-label="Arayüz tema önizlemesi">
+            <button type="button" class="active" data-preview-theme="light">Aydınlık</button>
+            <button type="button" data-preview-theme="dark">Koyu</button>
+          </div>
+        </div>
+
+        <div class="showcase-grid" id="uiShowcase" data-theme="light">
+          <article class="phone-mock reveal">
+            <div class="phone-bezel">
+              <div class="phone-notch"></div>
+              <div class="ui-screen ui-auth">
+                <div class="ui-logo-wrap">
+                  <img src="assets/app-icon.png" alt="Dermaİz" class="ui-app-icon" />
+                  <span class="ui-chip">13 Sınıf • Hibrit Ensemble AI</span>
+                  <h4>Dermaİz</h4>
+                  <p class="ui-sub">Klinik Teletriyaj &amp; Ön Değerlendirme</p>
+                </div>
+                <div class="ui-role-tabs">
+                  <span class="active">Hasta Girişi</span>
+                  <span>Hekim Girişi</span>
+                </div>
+                <div class="ui-glass-card">
+                  <div class="ui-input">E-Posta Adresi</div>
+                  <div class="ui-input">••••••••</div>
+                  <div class="ui-btn-primary">Giriş Yap →</div>
+                  <div class="ui-btn-ghost">Google ile Devam Et</div>
+                </div>
+                <p class="ui-foot-link">Hesabınız yok mu? <strong>Yeni Hesap Oluştur</strong></p>
+              </div>
+            </div>
+            <div class="mock-caption">
+              <h3>Giriş &amp; Rol Seçimi</h3>
+              <p>Liquid Glass rol geçişi, Supabase Auth ve Google OAuth desteği.</p>
+            </div>
+          </article>
+
+          <article class="phone-mock reveal delay-1">
+            <div class="phone-bezel">
+              <div class="phone-notch"></div>
+              <div class="ui-screen ui-patient">
+                <div class="ui-top-row">
+                  <div>
+                    <span class="ui-eyebrow">Merhaba</span>
+                    <h4>Ana Sayfa</h4>
+                  </div>
+                  <span class="ui-avatar">MH</span>
+                </div>
+                <div class="ui-hero-card">
+                  <span class="ui-chip-light">AI + Anamnez</span>
+                  <h5>Yeni Cilt Analizi Başlat</h5>
+                  <p>Fotoğraf yükleyin, semptomları yanıtlayın ve anında ön triyaj alın.</p>
+                  <div class="ui-cta-white">Fotoğraf Yükle ve Başla</div>
+                </div>
+                <div class="ui-info-card">
+                  <strong>ABCDE Cilt Kontrol Rehberi</strong>
+                  <p>Asimetri, sınır, renk, çap ve zaman içi değişim takibi.</p>
+                </div>
+                <div class="ui-info-card compact">
+                  <span class="ui-dot ok"></span>
+                  <div>
+                    <strong>Son Kayıt Durumu</strong>
+                    <p>Hekim incelemesine hazır • Konya</p>
+                  </div>
+                </div>
+                <div class="ui-tabbar">
+                  <span class="active">Ana Sayfa</span>
+                  <span>Hekimler</span>
+                  <span>Analizlerim</span>
+                  <span>Profil</span>
+                </div>
+              </div>
+            </div>
+            <div class="mock-caption">
+              <h3>Hasta Deneyimi</h3>
+              <p>Yalın Türkçe rehber, şehir bazlı hekim seçimi ve analiz geçmişi.</p>
+            </div>
+          </article>
+
+          <article class="phone-mock reveal delay-2">
+            <div class="phone-bezel">
+              <div class="phone-notch"></div>
+              <div class="ui-screen ui-doctor">
+                <div class="ui-top-row">
+                  <div>
+                    <span class="ui-eyebrow">Uzman Paneli</span>
+                    <h4>Hekim Triyaj Paneli</h4>
+                  </div>
+                  <span class="ui-badge-count">3</span>
+                </div>
+                <div class="ui-kpi-row">
+                  <div class="ui-kpi"><strong>1</strong><span>Yüksek</span></div>
+                  <div class="ui-kpi"><strong>1</strong><span>Orta</span></div>
+                  <div class="ui-kpi"><strong>1</strong><span>Düşük</span></div>
+                </div>
+                <div class="ui-case-card">
+                  <div class="ui-case-head">
+                    <strong>Vaka #104 • mel</strong>
+                    <span class="ui-pill high">Yüksek</span>
+                  </div>
+                  <p>Kanama + 3 ayda büyüme • Grad-CAM hazır</p>
+                </div>
+                <div class="ui-case-card">
+                  <div class="ui-case-head">
+                    <strong>Vaka #103 • akiec</strong>
+                    <span class="ui-pill med">Orta</span>
+                  </div>
+                  <p>Güneş hasarlı bölge • İnceleme bekliyor</p>
+                </div>
+                <div class="ui-case-card">
+                  <div class="ui-case-head">
+                    <strong>Vaka #102 • nv</strong>
+                    <span class="ui-pill low">Düşük</span>
+                  </div>
+                  <p>Stabil ben • Rutin takip önerildi</p>
+                </div>
+                <div class="ui-tabbar doctor">
+                  <span class="active">Vakalar</span>
+                  <span>Özet</span>
+                  <span>Profil</span>
+                </div>
+              </div>
+            </div>
+            <div class="mock-caption">
+              <h3>Hekim Triyaj Paneli</h3>
+              <p>Risk öncelikli vaka kuyruğu, Grad-CAM ısı haritası ve klinik özet.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <section class="section-gray" id="hikaye">
       <div class="container">
         <div class="reveal">
@@ -113,7 +253,7 @@
             </div>
             <div class="story-step" data-step="3">
               <div class="story-num">Adım 03</div>
-              <h3>Anamnez Füzyonu & Hekim Paneli</h3>
+              <h3>Anamnez Füzyonu &amp; Hekim Paneli</h3>
               <p>Boyut artışı, kanama veya renk değişimi gibi semptomlar görüntü skoruyla birleşir; hekim zaman içi farkları inceleyip karar verir.</p>
             </div>
           </div>

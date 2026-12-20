@@ -514,3 +514,20 @@
     });
   }
 })();
+
+/* --------------------------------------------------------------------------
+   11. UI Showcase Theme Toggle (Aydınlık / Koyu)
+   -------------------------------------------------------------------------- */
+(() => {
+  const showcase = document.getElementById("uiShowcase");
+  const buttons = document.querySelectorAll("[data-preview-theme]");
+  if (!showcase || !buttons.length) return;
+
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mode = btn.dataset.previewTheme;
+      showcase.dataset.theme = mode;
+      buttons.forEach((b) => b.classList.toggle("active", b === btn));
+    });
+  });
+})();
