@@ -4,8 +4,6 @@
 
 > **Akademik ve Klinik Bilgilendirme:** Dermaİz kesin tıbbi tanı koymaz. Sistem, yalnızca ön değerlendirme ve hekim randevu önceliklendirme desteği sunmak amacıyla geliştirilmiştir; kesin tanı dermatoloji uzmanı muayenesi ile konur.
 
----
-
 ## Temel Özellikler
 
 - **Çift Platformlu Özgün Arayüz:**
@@ -16,15 +14,15 @@
   - **2. Yaklaşım (Görüntü + Klinik Anamnez):** Vücut bölgesi, şikâyet süresi, kanama/sızıntı, kaşıntı/ağrı, ailede cilt kanseri öyküsü ve zaman içi değişim bilgileriyle birleştirilmiş kapsamlı triyaj puanlaması.
 - **Açıklanabilir Yapay Zekâ (Grad-CAM) ve Görüntü Kalite Kontrolü:**
   - Modelin odaklandığı lezyon bölgelerini hekim panelinde ısı haritası (Grad-CAM) olarak görselleştirme ve yakınlaştırma.
-  - Bulanık veya yetersiz aydınlatmalı görselleri ön elemeden geçiren kalite filtresi.
+  - Bulanık veya yetersiz aydınlatmalı görselleri ön elemeden geçiren OpenCV tabanlı kalite filtresi.
 - **Rol Bazlı Kimlik Doğrulama ve Veri İzolasyonu:**
   - E-posta/şifre ve **Google OAuth** ile giriş, ilk girişte rol ve şehir tamamlama (`CompleteProfile`).
   - Şehir öncelikli hastane ve hekim seçimi; her hekimin yalnızca kendisine atanan vakaları görebildiği satır düzeyi güvenlik (Supabase RLS).
 - **Hasta Dostu Sonuç Ekranı & Hekim Triyaj Paneli:**
-  - Hastalar için tıbbi jargondan arındırılmış yalın Türkçe açıklamalar, ABCDE rehberi ve **MHRS** yönlendirmesi.
-  - Hekimler için akıllı öncelik sıralaması, zaman içi (önceki vs. güncel fotoğraf) lezyon kıyaslama, klinik özet istatistikleri ve hekim kararı/notu kaydetme.
-
----
+  - Hastalar için yalın Türkçe açıklamalar, ABCDE rehberi ve **MHRS** yönlendirmesi.
+  - Hekimler için akıllı öncelik sıralaması, zaman içi lezyon kıyaslama, klinik özet istatistikleri ve hekim kararı/notu kaydetme.
+- **Web Arayüzü (`web/`):**
+  - Proje tanıtım ve web istemci arayüzü (`index.html`, `styles.css`, `app.js`, `vercel.json`).
 
 ## Teknoloji Yığını
 
@@ -33,16 +31,22 @@
 | **Ortak Çekirdek (`shared`)** | Kotlin Multiplatform, Ktor Client, Kotlinx Serialization, Coroutines |
 | **Android Arayüzü** | Jetpack Compose Multiplatform, Material 3 |
 | **iOS Arayüzü (`iosApp`)** | Native SwiftUI, PhotosUI, UIKit Kamera Köprüsü |
+| **Web (`web`)** | HTML, CSS, JavaScript (Vercel yapılandırması) |
 | **Backend & Veritabanı** | Supabase (`Auth`, `Postgrest`, `Storage` + RLS Politikaları) |
-| **Yapay Zekâ Servisi** | FastAPI, PyTorch (`EfficientNet-B0` — HAM10000, 7 sınıf), OpenCV, Grad-CAM |
+| **Yapay Zekâ Servisi** | FastAPI, PyTorch (`EfficientNet-B2`, 13 sınıf — `dermaiz-ai-backend`), OpenCV, Grad-CAM |
+| **Testler** | Kotlin CommonTest (`TriageEngineTest`), Maestro E2E (`android` & `ios`) |
 
-### Model Performans Özeti (HAM10000)
-- **Mimari:** EfficientNet-B0 (7 sınıf: `mel`, `bcc`, `akiec`, `bkl`, `df`, `nv`, `vasc`)
-- **Test Doğruluğu:** `%80.46`
-- **Macro Recall:** `0.7421`
-- **Weighted F1-Score:** `0.8076`
+## Model Performans Özeti
 
----
+| Model | Veri Seti | Test Doğruluğu | Macro F1 | Melanom (`mel`) F1 |
+| :--- | :--- | :---: | :---: | :---: |
+| Baseline (`EfficientNet-B0`) | HAM10000 (`n=1494`) | %80.46 | 0.6970 | 0.5196 |
+| Hibrit v1 (`EfficientNet-B0`) | HAM10000 + PAD-UFES-20 (`n=1859`) | %79.72 | 0.7128 | 0.5519 |
+| Hibrit v2 (`EfficientNet-B2`, 7 Sınıf) | HAM10000 + PAD-UFES-20 (`n=1859`) | %81.76 | 0.7219 | **0.6266** |
+| **Hibrit v3 (`EfficientNet-B2`, 13 Sınıf)** | HAM10000 + PAD-UFES-20 + Skin22 (`n=3328`) | **%81.85** | **0.7936** | 0.6161 |
+
+- **Temperature Scaling (`T=1.5`) Kalibrasyonu:** HAM10000 test setinde ECE değeri `0.0857` → `0.0285` seviyesine düşürülmüştür.
+- **Triyaj Kıyaslaması (`25` Senaryo):** Yaklaşım 1 (`%36.0`, `16` düşük öncelik hatası) vs. Yaklaşım 2 (`%96.0`, `0` düşük öncelik hatası) — McNemar $\chi^2 = 11.53$, $p = 0.000275$.
 
 ## Proje Yapısı
 
@@ -55,14 +59,20 @@ DermaIz/
 │       │   ├── model/           # LesionRecord, DoctorProfile veri modelleri
 │       │   ├── network/         # Supabase istemcisi, LesionRepository, AnalysisApiClient
 │       │   └── ui/screens/      # Android / ortak Compose ekranları ve DermaTheme
+│       ├── commonTest/kotlin/com/dermaiz/app/
+│       │   └── domain/          # TriageEngineTest birim testleri
 │       ├── androidMain/         # Android kamera başlatıcı ve platform kodları
-│       └── iosMain/             # IosDermaBridge, derin bağlantı (deep link) ve iOS kamera köprüsü
+│       └── iosMain/             # IosDermaBridge, deep link ve iOS kamera köprüsü
 ├── iosApp/
 │   └── iosApp/                  # Native SwiftUI ekranları (Auth, Patient, Doctor, DesignSystem)
-└── androidApp/                  # Android uygulama giriş noktası
+├── androidApp/                  # Android uygulama giriş noktası
+├── web/                         # Web arayüzü ve Vercel yapılandırması
+└── maestro/
+    ├── android/                 # Android E2E test akışları
+    ├── ios/                     # iOS E2E test akışları
+    ├── scripts/                 # Test hesabı kurulum ve toplu çalıştırma betikleri
+    └── README.md
 ```
-
----
 
 ## Kurulum ve Çalıştırma
 
@@ -76,11 +86,28 @@ Android Studio üzerinden `androidApp` konfigürasyonunu seçerek çalıştırab
 `iosApp/iosApp.xcodeproj` projesini Xcode'da açıp hedef cihazı seçerek derleyip çalıştırabilirsiniz (derleme aşamasında `Compile Kotlin Framework` betiği `:shared` modülünü otomatik olarak bağlar).
 
 ### 3. Yapay Zekâ Servisi (FastAPI + ngrok)
-Backend dizininde FastAPI sunucusunu başlatın:
+Backend dizininde (`dermaiz-ai-backend`) FastAPI sunucusunu başlatın:
 ```bash
 uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 Mobil cihazların farklı ağlardan da erişebilmesi için tüneli açın ve `AnalysisApiClient.kt` içindeki `baseUrl` alanını kendi tünel/sunucu adresinizle eşleştirin:
 ```bash
 ngrok http --url=<sabit-domaininiz> 8000
+```
+
+## Testler
+
+### Birim Testleri (`TriageEngineTest`)
+```bash
+./gradlew :shared:allTests
+```
+
+### Maestro E2E Testleri
+```bash
+# Tüm test hesaplarını hazırla ve Android + iOS akışlarını çalıştır
+bash maestro/scripts/run_all.sh
+
+# Tek bir akış çalıştır
+maestro --platform android test maestro/android/login_flow.yaml
+maestro --platform ios test maestro/ios/login_flow.yaml
 ```
