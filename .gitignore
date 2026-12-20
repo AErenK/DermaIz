@@ -1,4 +1,6 @@
 *.iml
+*.log
+*.hprof
 .kotlin
 .gradle
 **/build/
@@ -17,3 +19,8 @@ captures
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
+.maestro/
+.env
+.env.*
+__pycache__/
+*.py[cod]

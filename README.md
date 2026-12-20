@@ -7,8 +7,8 @@
 ## Temel Özellikler
 
 - **Çift Platformlu Özgün Arayüz:**
-  - **Android:** Compose Multiplatform & Material 3 tabanlı Liquid Glass arayüz, tam Aydınlık / Karanlık Mod desteği.
-  - **iOS:** `IosDermaBridge` üzerinden ortak Kotlin iş mantığına bağlanan **Native SwiftUI** arayüz (`TabView`, `NavigationStack`, `.ultraThinMaterial` cam kartlar, SF Symbols, `PhotosPicker`, kamera entegrasyonu ve tam Aydınlık / Karanlık Mod desteği).
+  - **Android (`composeApp`):** Compose Multiplatform & Material 3 tabanlı Liquid Glass arayüz, tam Aydınlık / Karanlık Mod desteği.
+  - **iOS (`iosApp`):** `IosDermaBridge` üzerinden ortak Kotlin iş mantığına bağlanan **Native SwiftUI** arayüz (`TabView`, `NavigationStack`, `.ultraThinMaterial` cam kartlar, SF Symbols, `PhotosPicker`, kamera entegrasyonu ve tam Aydınlık / Karanlık Mod desteği).
 - **Hibrit Triyaj Motoru (`TriageEngine`):**
   - **1. Yaklaşım (Yalnızca Görüntü):** Derin öğrenme modelinin tahmin sınıfı ve güven skoruna göre ön önceliklendirme.
   - **2. Yaklaşım (Görüntü + Klinik Anamnez):** Vücut bölgesi, şikâyet süresi, kanama/sızıntı, kaşıntı/ağrı, ailede cilt kanseri öyküsü ve zaman içi değişim bilgileriyle birleştirilmiş kapsamlı triyaj puanlaması.
@@ -29,7 +29,7 @@
 | Katman | Teknoloji |
 | :--- | :--- |
 | **Ortak Çekirdek (`shared`)** | Kotlin Multiplatform, Ktor Client, Kotlinx Serialization, Coroutines |
-| **Android Arayüzü** | Jetpack Compose Multiplatform, Material 3 |
+| **Android Arayüzü (`composeApp`)** | Jetpack Compose Multiplatform, Material 3 |
 | **iOS Arayüzü (`iosApp`)** | Native SwiftUI, PhotosUI, UIKit Kamera Köprüsü |
 | **Web (`web`)** | HTML, CSS, JavaScript (Vercel yapılandırması) |
 | **Backend & Veritabanı** | Supabase (`Auth`, `Postgrest`, `Storage` + RLS Politikaları) |
@@ -52,20 +52,19 @@
 
 ```text
 DermaIz/
+├── .github/workflows/           # GitHub Actions CI (birim testleri)
 ├── shared/
 │   └── src/
 │       ├── commonMain/kotlin/com/dermaiz/app/
 │       │   ├── domain/          # TriageEngine (1. ve 2. yaklaşım karar kuralları)
 │       │   ├── model/           # LesionRecord, DoctorProfile veri modelleri
 │       │   ├── network/         # Supabase istemcisi, LesionRepository, AnalysisApiClient
-│       │   └── ui/screens/      # Android / ortak Compose ekranları ve DermaTheme
+│       │   └── ui/screens/      # Ortak Compose ekranları ve DermaTheme
 │       ├── commonTest/kotlin/com/dermaiz/app/
 │       │   └── domain/          # TriageEngineTest birim testleri
 │       ├── androidMain/         # Android kamera başlatıcı ve platform kodları
 │       └── iosMain/             # IosDermaBridge, deep link ve iOS kamera köprüsü
-├── iosApp/
-│   └── iosApp/                  # Native SwiftUI ekranları (Auth, Patient, Doctor, DesignSystem)
-├── androidApp/                  # Android uygulama giriş noktası
+├── composeApp/                  # Android uygulama giriş noktası
 ├── web/                         # Web arayüzü ve Vercel yapılandırması
 └── maestro/
     ├── android/                 # Android E2E test akışları
@@ -77,9 +76,9 @@ DermaIz/
 ## Kurulum ve Çalıştırma
 
 ### 1. Android
-Android Studio üzerinden `androidApp` konfigürasyonunu seçerek çalıştırabilir veya terminalden derleyebilirsiniz:
+Android Studio üzerinden `composeApp` konfigürasyonunu seçerek çalıştırabilir veya terminalden derleyebilirsiniz:
 ```bash
-./gradlew :androidApp:assembleDebug
+./gradlew :composeApp:assembleDebug
 ```
 
 ### 2. iOS (Xcode)
@@ -99,7 +98,7 @@ ngrok http --url=<sabit-domaininiz> 8000
 
 ### Birim Testleri (`TriageEngineTest`)
 ```bash
-./gradlew :shared:allTests
+./gradlew :shared:testAndroidHostTest
 ```
 
 ### Maestro E2E Testleri
