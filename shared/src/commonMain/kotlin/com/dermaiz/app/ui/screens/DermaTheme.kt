@@ -1,18 +1,33 @@
 package com.dermaiz.app.ui.screens
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -22,11 +37,13 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import kotlinx.coroutines.delay
 
 private val LightSurfaceBg = Color(0xFFF3F6FB)
 private val LightPrimaryNavy = Color(0xFF0F172A)
@@ -215,43 +232,63 @@ fun GlassBackdrop(
     content: @Composable BoxScope.() -> Unit
 ) {
     val isDark = LocalIsDarkTheme.current
+    val infinite = rememberInfiniteTransition(label = "glassBackdrop")
+    val drift by infinite.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 9000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "orbDrift"
+    )
+
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
                     colors = if (isDark) {
-                        listOf(Color(0xFF090F1A), Color(0xFF0F172A), Color(0xFF111C2E))
+                        listOf(Color(0xFF070B14), Color(0xFF0C1322), Color(0xFF0F182A))
                     } else {
-                        listOf(Color(0xFFEAF2FC), Color(0xFFF4F7FB), Color(0xFFEFF4FA))
+                        listOf(Color(0xFFEEF4FC), Color(0xFFF6F8FC), Color(0xFFF1F5FB))
                     }
                 )
             )
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        (if (isDark) Color(0xFF0284C7).copy(alpha = 0.22f) else Color(0xFFBAE6FD).copy(alpha = 0.40f)),
-                        Color.Transparent
-                    ),
-                    center = Offset(size.width * 0.88f, size.height * 0.10f),
-                    radius = size.width * 0.65f
-                ),
-                center = Offset(size.width * 0.88f, size.height * 0.10f),
-                radius = size.width * 0.65f
+            val topCenter = Offset(
+                x = size.width * (0.84f + 0.06f * drift),
+                y = size.height * (0.08f + 0.04f * drift)
             )
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        (if (isDark) Color(0xFF6366F1).copy(alpha = 0.18f) else Color(0xFFC7D2FE).copy(alpha = 0.28f)),
+                        if (isDark) Color(0xFF0EA5E9).copy(alpha = 0.24f) else Color(0xFF7DD3FC).copy(alpha = 0.36f),
                         Color.Transparent
                     ),
-                    center = Offset(size.width * 0.10f, size.height * 0.78f),
-                    radius = size.width * 0.60f
+                    center = topCenter,
+                    radius = size.width * (0.66f + 0.05f * drift)
                 ),
-                center = Offset(size.width * 0.10f, size.height * 0.78f),
-                radius = size.width * 0.60f
+                center = topCenter,
+                radius = size.width * (0.66f + 0.05f * drift)
+            )
+
+            val bottomCenter = Offset(
+                x = size.width * (0.14f - 0.05f * drift),
+                y = size.height * (0.80f - 0.04f * drift)
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        if (isDark) Color(0xFF6366F1).copy(alpha = 0.20f) else Color(0xFFC7D2FE).copy(alpha = 0.30f),
+                        Color.Transparent
+                    ),
+                    center = bottomCenter,
+                    radius = size.width * (0.62f - 0.04f * drift)
+                ),
+                center = bottomCenter,
+                radius = size.width * (0.62f - 0.04f * drift)
             )
         }
         content()
@@ -261,20 +298,34 @@ fun GlassBackdrop(
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 18.dp,
+    cornerRadius: Dp = 22.dp,
     tint: Color = GlassSurfaceColor,
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     val shape = RoundedCornerShape(cornerRadius)
     if (onClick != null) {
+        val interactionSource = remember { MutableInteractionSource() }
+        val isPressed by interactionSource.collectIsPressedAsState()
+        val scale by animateFloatAsState(
+            targetValue = if (isPressed) 0.975f else 1f,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessMediumLow
+            ),
+            label = "cardPressScale"
+        )
         Surface(
             onClick = onClick,
+            interactionSource = interactionSource,
             color = tint,
             shape = shape,
             border = BorderStroke(1.dp, GlassBorderBrush),
-            shadowElevation = 4.dp,
-            modifier = modifier,
+            shadowElevation = if (isPressed) 2.dp else 8.dp,
+            modifier = modifier.graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            },
             content = content
         )
     } else {
@@ -282,10 +333,129 @@ fun GlassCard(
             color = tint,
             shape = shape,
             border = BorderStroke(1.dp, GlassBorderBrush),
-            shadowElevation = 4.dp,
+            shadowElevation = 6.dp,
             modifier = modifier,
             content = content
         )
+    }
+}
+
+// ==========================================================================
+// Reusable Compose Motion & Micro-Interaction Helpers
+// ==========================================================================
+
+fun Modifier.dermaAppear(delayMillis: Int = 0): Modifier = composed {
+    var visible by remember { mutableStateOf(false) }
+    val alpha by animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing),
+        label = "appearAlpha"
+    )
+    val offsetY by animateFloatAsState(
+        targetValue = if (visible) 0f else 28f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioLowBouncy,
+            stiffness = Spring.StiffnessLow
+        ),
+        label = "appearY"
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (visible) 1f else 0.985f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "appearScale"
+    )
+    LaunchedEffect(Unit) {
+        if (delayMillis > 0) delay(delayMillis.toLong())
+        visible = true
+    }
+    this.graphicsLayer {
+        this.alpha = alpha
+        this.translationY = offsetY
+        this.scaleX = scale
+        this.scaleY = scale
+    }
+}
+
+fun Modifier.dermaShimmer(): Modifier = composed {
+    val infinite = rememberInfiniteTransition(label = "shimmer")
+    val progress by infinite.animateFloat(
+        initialValue = -0.6f,
+        targetValue = 1.6f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1600, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "shimmerX"
+    )
+    this.drawWithContent {
+        drawContent()
+        val width = size.width
+        val shimmerBrush = Brush.linearGradient(
+            colors = listOf(Color.Transparent, Color.White.copy(alpha = 0.24f), Color.Transparent),
+            start = Offset(width * (progress - 0.35f), 0f),
+            end = Offset(width * (progress + 0.35f), size.height)
+        )
+        drawRect(brush = shimmerBrush)
+    }
+}
+
+@Composable
+fun DermaPriorityPill(
+    priority: String,
+    modifier: Modifier = Modifier
+) {
+    val isHigh = priority == "Yüksek"
+    val isMedium = priority == "Orta"
+    val fg = when {
+        isHigh -> ErrorColor
+        isMedium -> WarningColor
+        else -> SuccessColor
+    }
+    val bg = fg.copy(alpha = 0.14f)
+
+    val infinite = rememberInfiniteTransition(label = "priorityPulse")
+    val pulse by infinite.animateFloat(
+        initialValue = 1f,
+        targetValue = if (isHigh) 1.38f else 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1100, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "pulseScale"
+    )
+
+    Surface(
+        color = bg,
+        shape = RoundedCornerShape(999.dp),
+        border = BorderStroke(0.75.dp, fg.copy(alpha = 0.26f)),
+        modifier = modifier
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .graphicsLayer {
+                        scaleX = pulse
+                        scaleY = pulse
+                        alpha = if (isHigh) (1.2f - (pulse - 1f)) else 1f
+                    }
+                    .clip(CircleShape)
+                    .background(fg)
+            )
+            Text(
+                text = priority,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = fg
+            )
+        }
     }
 }
 

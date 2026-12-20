@@ -28,6 +28,7 @@ enum DermaColors {
 
 struct DermaBackdrop<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
+    @State private var drift = false
     @ViewBuilder let content: () -> Content
 
     var body: some View {
@@ -35,50 +36,59 @@ struct DermaBackdrop<Content: View>: View {
             LinearGradient(
                 colors: colorScheme == .dark
                     ? [
-                        Color(red: 9/255, green: 15/255, blue: 26/255),
-                        Color(red: 15/255, green: 23/255, blue: 42/255),
-                        Color(red: 17/255, green: 28/255, blue: 46/255)
+                        Color(red: 7/255, green: 11/255, blue: 20/255),
+                        Color(red: 12/255, green: 19/255, blue: 34/255),
+                        Color(red: 15/255, green: 24/255, blue: 42/255)
                     ]
                     : [
-                        Color(red: 234/255, green: 242/255, blue: 252/255),
-                        Color(red: 244/255, green: 247/255, blue: 251/255),
-                        Color(red: 239/255, green: 244/255, blue: 250/255)
+                        Color(red: 238/255, green: 244/255, blue: 252/255),
+                        Color(red: 246/255, green: 248/255, blue: 252/255),
+                        Color(red: 241/255, green: 245/255, blue: 251/255)
                     ],
-                startPoint: .top,
-                endPoint: .bottom
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
             )
             .ignoresSafeArea()
 
+            // Ambient slowly breathing azure orb
             Circle()
                 .fill(
                     colorScheme == .dark
-                        ? Color(red: 2/255, green: 132/255, blue: 199/255).opacity(0.20)
-                        : Color(red: 186/255, green: 230/255, blue: 253/255).opacity(0.42)
+                        ? Color(red: 14/255, green: 165/255, blue: 233/255).opacity(0.22)
+                        : Color(red: 125/255, green: 211/255, blue: 252/255).opacity(0.38)
                 )
-                .frame(width: 280, height: 280)
-                .blur(radius: 45)
-                .offset(x: 130, y: -260)
+                .frame(width: 320, height: 320)
+                .blur(radius: 64)
+                .offset(x: drift ? 115 : 145, y: drift ? -235 : -275)
+                .scaleEffect(drift ? 1.08 : 0.96)
                 .ignoresSafeArea()
 
+            // Ambient slowly breathing indigo orb
             Circle()
                 .fill(
                     colorScheme == .dark
-                        ? Color(red: 99/255, green: 102/255, blue: 241/255).opacity(0.16)
-                        : Color(red: 199/255, green: 210/255, blue: 254/255).opacity(0.32)
+                        ? Color(red: 99/255, green: 102/255, blue: 241/255).opacity(0.18)
+                        : Color(red: 199/255, green: 210/255, blue: 254/255).opacity(0.34)
                 )
-                .frame(width: 260, height: 260)
-                .blur(radius: 45)
-                .offset(x: -140, y: 240)
+                .frame(width: 290, height: 290)
+                .blur(radius: 60)
+                .offset(x: drift ? -115 : -150, y: drift ? 215 : 255)
+                .scaleEffect(drift ? 0.95 : 1.06)
                 .ignoresSafeArea()
 
             content()
+        }
+        .onAppear {
+            withAnimation(.easeInOut(duration: 9.0).repeatForever(autoreverses: true)) {
+                drift = true
+            }
         }
     }
 }
 
 struct GlassCard<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
-    var cornerRadius: CGFloat = 20
+    var cornerRadius: CGFloat = 22
     @ViewBuilder let content: () -> Content
 
     var body: some View {
@@ -90,39 +100,123 @@ struct GlassCard<Content: View>: View {
                     .strokeBorder(
                         LinearGradient(
                             colors: colorScheme == .dark
-                                ? [Color.white.opacity(0.22), Color.white.opacity(0.06)]
-                                : [.white.opacity(0.9), Color.gray.opacity(0.22)],
-                            startPoint: .top,
-                            endPoint: .bottom
+                                ? [Color.white.opacity(0.24), Color.white.opacity(0.08), Color.white.opacity(0.03)]
+                                : [.white.opacity(0.96), Color.white.opacity(0.55), Color.gray.opacity(0.16)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
                         ),
                         lineWidth: 1
                     )
             )
-            .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.25 : 0.05), radius: 10, x: 0, y: 4)
+            .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.30 : 0.055), radius: 16, x: 0, y: 8)
+            .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.14 : 0.025), radius: 3, x: 0, y: 1)
     }
 }
 
 struct PriorityBadge: View {
     let priority: String
+    @State private var pulse = false
 
-    private var style: (bg: Color, fg: Color) {
+    private var style: (bg: Color, fg: Color, shouldPulse: Bool) {
         switch priority {
         case "Yüksek":
-            return (DermaColors.danger.opacity(0.14), DermaColors.danger)
+            return (DermaColors.danger.opacity(0.14), DermaColors.danger, true)
         case "Orta":
-            return (DermaColors.warning.opacity(0.15), DermaColors.warning)
+            return (DermaColors.warning.opacity(0.15), DermaColors.warning, false)
         default:
-            return (DermaColors.success.opacity(0.14), DermaColors.success)
+            return (DermaColors.success.opacity(0.14), DermaColors.success, false)
         }
     }
 
     var body: some View {
-        Text(priority)
-            .font(.caption.weight(.bold))
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(style.bg, in: Capsule())
-            .foregroundStyle(style.fg)
+        HStack(spacing: 5) {
+            Circle()
+                .fill(style.fg)
+                .frame(width: 6, height: 6)
+                .scaleEffect(style.shouldPulse && pulse ? 1.35 : 1.0)
+                .opacity(style.shouldPulse && pulse ? 0.55 : 1.0)
+            Text(priority)
+                .font(.caption.weight(.semibold))
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(style.bg, in: Capsule())
+        .overlay(Capsule().strokeBorder(style.fg.opacity(0.22), lineWidth: 0.75))
+        .foregroundStyle(style.fg)
+        .onAppear {
+            if style.shouldPulse {
+                withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) {
+                    pulse = true
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Motion & Micro-Interaction Primitives
+
+struct DermaSpringButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.965 : 1.0)
+            .opacity(configuration.isPressed ? 0.92 : 1.0)
+            .animation(.spring(response: 0.28, dampingFraction: 0.68), value: configuration.isPressed)
+            .onChange(of: configuration.isPressed) { _, pressed in
+                if pressed { DermaHaptics.light() }
+            }
+    }
+}
+
+struct DermaAppearModifier: ViewModifier {
+    let delay: Double
+    @State private var shown = false
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(shown ? 1 : 0)
+            .offset(y: shown ? 0 : 14)
+            .scaleEffect(shown ? 1 : 0.985)
+            .onAppear {
+                withAnimation(.spring(response: 0.52, dampingFraction: 0.84).delay(delay)) {
+                    shown = true
+                }
+            }
+    }
+}
+
+struct DermaShimmerModifier: ViewModifier {
+    @State private var phase: CGFloat = -1
+
+    func body(content: Content) -> some View {
+        content
+            .overlay(
+                GeometryReader { geo in
+                    LinearGradient(
+                        colors: [.clear, Color.white.opacity(0.28), .clear],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                    .frame(width: geo.size.width * 0.7)
+                    .offset(x: phase * geo.size.width * 1.4)
+                }
+                .allowsHitTesting(false)
+            )
+            .clipped()
+            .onAppear {
+                withAnimation(.linear(duration: 1.8).repeatForever(autoreverses: false)) {
+                    phase = 1.2
+                }
+            }
+    }
+}
+
+extension View {
+    func dermaAppear(delay: Double = 0) -> some View {
+        modifier(DermaAppearModifier(delay: delay))
+    }
+
+    func dermaShimmer() -> some View {
+        modifier(DermaShimmerModifier())
     }
 }
 
