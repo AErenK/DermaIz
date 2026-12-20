@@ -3,6 +3,7 @@ import Shared
 
 struct LoginView: View {
     @EnvironmentObject var appState: DermaAppState
+    @Environment(\.colorScheme) private var colorScheme
 
     @State private var selectedRole = "patient"
     @State private var email = ""
@@ -11,161 +12,414 @@ struct LoginView: View {
     @State private var isLoading = false
     @State private var errorMessage: String?
     @State private var showRegister = false
+    @State private var haloPulse = false
+
+    @FocusState private var focusedField: Field?
+    @Namespace private var roleNamespace
+
+    private enum Field {
+        case email
+        case password
+    }
 
     var body: some View {
         NavigationStack {
             DermaBackdrop {
-                ScrollView {
-                    VStack(spacing: 20) {
-                        VStack(spacing: 8) {
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 24) {
+                        // Brand Emblem & Wordmark
+                        VStack(spacing: 12) {
                             ZStack {
-                                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                    .fill(DermaColors.buttonBg)
-                                    .frame(width: 64, height: 64)
-                                    .shadow(color: Color.black.opacity(0.20), radius: 10, y: 4)
-                                Image(systemName: "cross.case.fill")
-                                    .font(.system(size: 28, weight: .semibold))
+                                // Outer soft breathing halo
+                                Circle()
+                                    .fill(
+                                        RadialGradient(
+                                            colors: [
+                                                Color(red: 56/255, green: 189/255, blue: 248/255).opacity(colorScheme == .dark ? 0.34 : 0.28),
+                                                .clear
+                                            ],
+                                            center: .center,
+                                            startRadius: 16,
+                                            endRadius: 64
+                                        )
+                                    )
+                                    .frame(width: 118, height: 118)
+                                    .scaleEffect(haloPulse ? 1.12 : 0.94)
+
+                                // Specular glass badge
+                                RoundedRectangle(cornerRadius: 26, style: .continuous)
+                                    .fill(
+                                        LinearGradient(
+                                            colors: [
+                                                Color(red: 14/255, green: 165/255, blue: 233/255),
+                                                Color(red: 2/255, green: 102/255, blue: 199/255)
+                                            ],
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        )
+                                    )
+                                    .frame(width: 76, height: 76)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 26, style: .continuous)
+                                            .strokeBorder(
+                                                LinearGradient(
+                                                    colors: [.white.opacity(0.65), .white.opacity(0.10)],
+                                                    startPoint: .topLeading,
+                                                    endPoint: .bottomTrailing
+                                                ),
+                                                lineWidth: 1.2
+                                            )
+                                    )
+                                    .shadow(color: Color(red: 2/255, green: 132/255, blue: 199/255).opacity(0.45), radius: 22, y: 10)
+
+                                Image(systemName: "waveform.path.ecg")
+                                    .font(.system(size: 30, weight: .semibold))
                                     .foregroundStyle(.white)
                             }
-                            Text("Dermaİz")
-                                .font(.largeTitle.bold())
-                                .foregroundStyle(DermaColors.primaryNavy)
-                            Text("Klinik Teletriyaj & Ön Değerlendirme")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-                        .padding(.top, 16)
+                            .frame(height: 92)
 
-                        Picker("Rol", selection: $selectedRole) {
-                            Text("Hasta Girişi").tag("patient")
-                            Text("Hekim Girişi").tag("doctor")
+                            HStack(spacing: 6) {
+                                Circle()
+                                    .fill(Color(red: 56/255, green: 189/255, blue: 248/255))
+                                    .frame(width: 6, height: 6)
+                                Text("13 Sınıf • Hibrit Ensemble AI")
+                                    .font(.caption2.weight(.semibold))
+                                    .tracking(0.4)
+                                    .foregroundStyle(DermaColors.secondaryAzure)
+                            }
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 5)
+                            .background(DermaColors.secondaryAzure.opacity(colorScheme == .dark ? 0.14 : 0.10), in: Capsule())
+                            .overlay(
+                                Capsule().strokeBorder(DermaColors.secondaryAzure.opacity(0.24), lineWidth: 0.75)
+                            )
+
+                            VStack(spacing: 6) {
+                                Text("Dermaİz")
+                                    .font(.system(size: 38, weight: .bold, design: .default))
+                                    .tracking(-0.8)
+                                    .foregroundStyle(DermaColors.primaryNavy)
+                                Text("Klinik Teletriyaj & Ön Değerlendirme")
+                                    .font(.subheadline.weight(.medium))
+                                    .foregroundStyle(.secondary)
+                            }
                         }
-                        .pickerStyle(.segmented)
+                        .padding(.top, 26)
+                        .dermaAppear(delay: 0.04)
+
+                        // Custom Liquid Glass Role Switcher
+                        HStack(spacing: 4) {
+                            roleTabButton(id: "patient", title: "Hasta Girişi", icon: "person.fill")
+                            roleTabButton(id: "doctor", title: "Hekim Girişi", icon: "stethoscope")
+                        }
                         .padding(4)
-                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .onChange(of: selectedRole) { _, _ in
-                            errorMessage = nil
-                        }
+                        .background(.ultraThinMaterial, in: Capsule())
+                        .overlay(
+                            Capsule().strokeBorder(
+                                colorScheme == .dark ? Color.white.opacity(0.14) : Color.black.opacity(0.06),
+                                lineWidth: 1
+                            )
+                        )
+                        .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.25 : 0.04), radius: 12, y: 4)
+                        .dermaAppear(delay: 0.12)
 
-                        GlassCard {
-                            VStack(spacing: 14) {
-                                TextField(
-                                    selectedRole == "patient" ? "E-Posta Adresi" : "Kurum E-Postası",
-                                    text: $email
+                        // Frosted Auth Card
+                        GlassCard(cornerRadius: 26) {
+                            VStack(spacing: 16) {
+                                // Email Field
+                                HStack(spacing: 11) {
+                                    Image(systemName: "envelope")
+                                        .font(.system(size: 15, weight: .medium))
+                                        .foregroundStyle(focusedField == .email ? DermaColors.secondaryAzure : .secondary)
+                                        .frame(width: 20)
+
+                                    TextField(
+                                        "",
+                                        text: $email,
+                                        prompt: Text(selectedRole == "patient" ? "E-Posta Adresi" : "Kurum E-Postası")
+                                            .foregroundColor(colorScheme == .dark ? Color.white.opacity(0.45) : Color.black.opacity(0.38))
+                                    )
+                                    .textInputAutocapitalization(.never)
+                                    .keyboardType(.emailAddress)
+                                    .autocorrectionDisabled()
+                                    .focused($focusedField, equals: .email)
+                                    .submitLabel(.next)
+                                    .onSubmit { focusedField = .password }
+                                }
+                                .padding(.horizontal, 14)
+                                .frame(height: 52)
+                                .background(inputBackground, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 15, style: .continuous)
+                                        .strokeBorder(
+                                            focusedField == .email
+                                                ? DermaColors.secondaryAzure.opacity(0.85)
+                                                : (colorScheme == .dark ? Color.white.opacity(0.10) : Color.black.opacity(0.08)),
+                                            lineWidth: focusedField == .email ? 1.5 : 1
+                                        )
                                 )
-                                .textInputAutocapitalization(.never)
-                                .keyboardType(.emailAddress)
-                                .autocorrectionDisabled()
-                                .padding(12)
-                                .background(Color(.systemBackground).opacity(0.9), in: RoundedRectangle(cornerRadius: 12))
+                                .animation(.easeOut(duration: 0.2), value: focusedField == .email)
 
-                                HStack {
-                                    if showPassword {
-                                        TextField("Şifre", text: $password)
+                                // Password Field
+                                HStack(spacing: 11) {
+                                    Image(systemName: "lock")
+                                        .font(.system(size: 15, weight: .medium))
+                                        .foregroundStyle(focusedField == .password ? DermaColors.secondaryAzure : .secondary)
+                                        .frame(width: 20)
+
+                                    Group {
+                                        if showPassword {
+                                            TextField(
+                                                "",
+                                                text: $password,
+                                                prompt: Text("Şifre")
+                                                    .foregroundColor(colorScheme == .dark ? Color.white.opacity(0.45) : Color.black.opacity(0.38))
+                                            )
                                             .textInputAutocapitalization(.never)
                                             .autocorrectionDisabled()
-                                    } else {
-                                        SecureField("Şifre", text: $password)
+                                        } else {
+                                            SecureField(
+                                                "",
+                                                text: $password,
+                                                prompt: Text("Şifre")
+                                                    .foregroundColor(colorScheme == .dark ? Color.white.opacity(0.45) : Color.black.opacity(0.38))
+                                            )
+                                        }
                                     }
+                                    .focused($focusedField, equals: .password)
+                                    .submitLabel(.go)
+                                    .onSubmit { signIn() }
+
                                     Button {
-                                        showPassword.toggle()
+                                        DermaHaptics.light()
+                                        withAnimation(.easeInOut(duration: 0.18)) {
+                                            showPassword.toggle()
+                                        }
                                     } label: {
                                         Image(systemName: showPassword ? "eye.slash.fill" : "eye.fill")
-                                            .foregroundStyle(.secondary)
+                                            .font(.system(size: 15))
+                                            .foregroundStyle(DermaColors.secondaryAzure.opacity(0.9))
                                     }
                                 }
-                                .padding(12)
-                                .background(Color(.systemBackground).opacity(0.9), in: RoundedRectangle(cornerRadius: 12))
+                                .padding(.horizontal, 14)
+                                .frame(height: 52)
+                                .background(inputBackground, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 15, style: .continuous)
+                                        .strokeBorder(
+                                            focusedField == .password
+                                                ? DermaColors.secondaryAzure.opacity(0.85)
+                                                : (colorScheme == .dark ? Color.white.opacity(0.10) : Color.black.opacity(0.08)),
+                                            lineWidth: focusedField == .password ? 1.5 : 1
+                                        )
+                                )
+                                .animation(.easeOut(duration: 0.2), value: focusedField == .password)
 
                                 if let errorMessage {
-                                    Text(errorMessage)
-                                        .font(.footnote)
-                                        .foregroundStyle(DermaColors.danger)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                        .padding(10)
-                                        .background(DermaColors.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
+                                    HStack(spacing: 8) {
+                                        Image(systemName: "exclamationmark.triangle.fill")
+                                            .font(.caption)
+                                        Text(errorMessage)
+                                            .font(.footnote.weight(.medium))
+                                    }
+                                    .foregroundStyle(DermaColors.danger)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(11)
+                                    .background(DermaColors.danger.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                            .strokeBorder(DermaColors.danger.opacity(0.25), lineWidth: 0.75)
+                                    )
+                                    .transition(.opacity.combined(with: .move(edge: .top)))
                                 }
 
+                                // Primary Sign In CTA
                                 Button {
+                                    focusedField = nil
                                     signIn()
                                 } label: {
-                                    HStack {
+                                    HStack(spacing: 8) {
                                         if isLoading {
                                             ProgressView().tint(.white)
                                         } else {
                                             Text("Giriş Yap")
-                                                .font(.headline)
+                                                .font(.headline.weight(.semibold))
+                                            Image(systemName: "arrow.right")
+                                                .font(.subheadline.weight(.bold))
                                         }
                                     }
                                     .frame(maxWidth: .infinity)
-                                    .frame(height: 48)
-                                    .background(DermaColors.buttonBg, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                    .frame(height: 52)
+                                    .background(
+                                        LinearGradient(
+                                            colors: [
+                                                Color(red: 14/255, green: 165/255, blue: 233/255),
+                                                Color(red: 2/255, green: 112/255, blue: 204/255)
+                                            ],
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        ),
+                                        in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                    )
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                            .strokeBorder(Color.white.opacity(0.22), lineWidth: 0.75)
+                                    )
+                                    .shadow(color: Color(red: 2/255, green: 132/255, blue: 199/255).opacity(0.38), radius: 14, y: 7)
                                     .foregroundStyle(.white)
                                 }
+                                .buttonStyle(DermaSpringButtonStyle())
                                 .disabled(isLoading)
+                                .padding(.top, 2)
 
-                                HStack {
-                                    Rectangle().fill(Color.gray.opacity(0.25)).frame(height: 1)
+                                HStack(spacing: 12) {
+                                    Rectangle()
+                                        .fill(colorScheme == .dark ? Color.white.opacity(0.10) : Color.black.opacity(0.08))
+                                        .frame(height: 1)
                                     Text("veya")
-                                        .font(.caption)
+                                        .font(.caption.weight(.medium))
                                         .foregroundStyle(.secondary)
-                                    Rectangle().fill(Color.gray.opacity(0.25)).frame(height: 1)
+                                    Rectangle()
+                                        .fill(colorScheme == .dark ? Color.white.opacity(0.10) : Color.black.opacity(0.08))
+                                        .frame(height: 1)
                                 }
+                                .padding(.vertical, 2)
 
+                                // Google Sign In
                                 Button {
+                                    focusedField = nil
                                     errorMessage = nil
                                     IosDermaBridge.shared.signInWithGoogle { err in
                                         self.errorMessage = err
                                     }
                                 } label: {
-                                    HStack(spacing: 8) {
+                                    HStack(spacing: 9) {
                                         Image(systemName: "g.circle.fill")
                                             .font(.title3)
+                                            .foregroundStyle(DermaColors.secondaryAzure)
                                         Text("Google ile Devam Et")
                                             .font(.subheadline.weight(.semibold))
                                     }
                                     .frame(maxWidth: .infinity)
-                                    .frame(height: 46)
-                                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                    .frame(height: 48)
+                                    .background(
+                                        colorScheme == .dark ? Color.white.opacity(0.06) : Color.white.opacity(0.85),
+                                        in: RoundedRectangle(cornerRadius: 15, style: .continuous)
+                                    )
                                     .overlay(
-                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                            .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                                        RoundedRectangle(cornerRadius: 15, style: .continuous)
+                                            .strokeBorder(
+                                                colorScheme == .dark ? Color.white.opacity(0.14) : Color.black.opacity(0.10),
+                                                lineWidth: 1
+                                            )
                                     )
                                     .foregroundStyle(.primary)
                                 }
+                                .buttonStyle(DermaSpringButtonStyle())
                                 .disabled(isLoading)
                             }
+                            .padding(.vertical, 4)
                         }
+                        .dermaAppear(delay: 0.20)
 
-                        HStack(spacing: 4) {
+                        // Register Prompt
+                        HStack(spacing: 5) {
                             Text("Hesabınız yok mu?")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                             Button("Yeni Hesap Oluştur") {
+                                DermaHaptics.light()
                                 showRegister = true
                             }
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(DermaColors.secondaryAzure)
                         }
+                        .dermaAppear(delay: 0.28)
+
+                        // Minimal Clinical Trust Footer
+                        HStack(spacing: 6) {
+                            Image(systemName: "checkmark.shield.fill")
+                                .font(.caption2)
+                                .foregroundStyle(DermaColors.secondaryAzure.opacity(0.85))
+                            Text("Güvenli Oturum • Kesin tıbbi tanı yerine geçmez")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary.opacity(0.85))
+                        }
+                        .padding(.top, 6)
+                        .padding(.bottom, 16)
+                        .dermaAppear(delay: 0.34)
                     }
-                    .padding(20)
+                    .padding(.horizontal, 22)
                 }
             }
             .navigationBarHidden(true)
             .sheet(isPresented: $showRegister) {
                 RegisterView()
             }
+            .onAppear {
+                withAnimation(.easeInOut(duration: 2.8).repeatForever(autoreverses: true)) {
+                    haloPulse = true
+                }
+            }
         }
+    }
+
+    private var inputBackground: Color {
+        colorScheme == .dark ? Color.white.opacity(0.065) : Color.white.opacity(0.90)
+    }
+
+    @ViewBuilder
+    private func roleTabButton(id: String, title: String, icon: String) -> some View {
+        let isSelected = selectedRole == id
+        Button {
+            guard selectedRole != id else { return }
+            DermaHaptics.light()
+            withAnimation(.spring(response: 0.34, dampingFraction: 0.78)) {
+                selectedRole = id
+                errorMessage = nil
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: icon)
+                    .font(.caption.weight(.semibold))
+                Text(title)
+                    .font(.subheadline.weight(isSelected ? .semibold : .medium))
+            }
+            .foregroundStyle(isSelected ? (colorScheme == .dark ? .white : DermaColors.primaryNavy) : .secondary)
+            .frame(maxWidth: .infinity)
+            .frame(height: 40)
+            .background {
+                if isSelected {
+                    Capsule()
+                        .fill(colorScheme == .dark ? Color.white.opacity(0.16) : Color.white)
+                        .overlay(
+                            Capsule().strokeBorder(
+                                colorScheme == .dark ? Color.white.opacity(0.20) : Color.black.opacity(0.05),
+                                lineWidth: 0.75
+                            )
+                        )
+                        .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.28 : 0.08), radius: 8, y: 2)
+                        .matchedGeometryEffect(id: "rolePill", in: roleNamespace)
+                }
+            }
+        }
+        .buttonStyle(.plain)
     }
 
     private func signIn() {
         let clean = email.trimmingCharacters(in: .whitespacesAndNewlines)
         guard clean.contains("@"), clean.contains(".") else {
-            errorMessage = "Lütfen geçerli bir e-posta adresi giriniz."
+            DermaHaptics.error()
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                errorMessage = "Lütfen geçerli bir e-posta adresi giriniz."
+            }
             return
         }
         guard password.count >= 6 else {
-            errorMessage = "Şifreniz en az 6 karakter olmalıdır."
+            DermaHaptics.error()
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                errorMessage = "Şifreniz en az 6 karakter olmalıdır."
+            }
             return
         }
         isLoading = true
@@ -175,12 +429,16 @@ struct LoginView: View {
             password: password,
             expectedRole: selectedRole,
             onSuccess: { state in
+                DermaHaptics.success()
                 isLoading = false
                 appState.updateSession(state)
             },
             onError: { err in
+                DermaHaptics.error()
                 isLoading = false
-                errorMessage = err
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                    errorMessage = err
+                }
             }
         )
     }
