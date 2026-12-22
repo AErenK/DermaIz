@@ -116,4 +116,26 @@ final class DermaAppState: ObservableObject {
             }
         }
     }
+
+    func deleteAccountAndData(completion: @escaping (String?) -> Void) {
+        let userId = session.userId
+        IosDermaBridge.shared.deleteAccountAndData(
+            onSuccess: { [weak self] in
+                Task { @MainActor in
+                    URLCache.shared.removeAllCachedResponses()
+                    if !userId.isEmpty {
+                        UserDefaults.standard.removeObject(forKey: "derma_health_profile_\(userId)")
+                    }
+                    self?.healthProfile = PatientHealthProfile()
+                    self?.session = IosDermaBridge.shared.getCurrentSessionState()
+                    completion(nil)
+                }
+            },
+            onError: { err in
+                Task { @MainActor in
+                    completion(err)
+                }
+            }
+        )
+    }
 }

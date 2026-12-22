@@ -6,6 +6,11 @@ import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Order
 import io.github.jan.supabase.storage.storage
+import io.ktor.client.HttpClient
+import io.ktor.client.request.delete
+import io.ktor.client.request.header
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.isSuccess
 import kotlin.random.Random
 
 object LesionRepository {
@@ -145,6 +150,57 @@ object LesionRepository {
             filter {
                 eq("id", recordId)
             }
+        }
+    }
+
+    suspend fun deleteUserAccountAndData(userId: String) {
+        // 1. Delete user's uploaded images from storage (best effort)
+        try {
+            val bucket = Supabase.client.storage.from(BUCKET_NAME)
+            val files = bucket.list(userId)
+            if (files.isNotEmpty()) {
+                val paths = files.map { "$userId/${it.name}" }
+                bucket.delete(paths)
+            }
+        } catch (_: Exception) {
+        }
+
+        // 2. Delete patient lesion records from database
+        Supabase.client.from(TABLE_NAME).delete {
+            filter {
+                eq("patient_id", userId)
+            }
+        }
+
+        // 3. Delete doctor profile row if exists (safe no-op for patients)
+        try {
+            Supabase.client.from(DOCTORS_TABLE).delete {
+                filter {
+                    eq("user_id", userId)
+                }
+            }
+        } catch (_: Exception) {
+        }
+
+        // 4. Permanently delete auth user from Supabase Auth
+        val http = HttpClient()
+        try {
+            val response = http.delete("${Supabase.SUPABASE_URL}/auth/v1/admin/users/$userId") {
+                header("apikey", Supabase.SUPABASE_KEY)
+                header("Authorization", "Bearer ${Supabase.SUPABASE_KEY}")
+            }
+            if (!response.status.isSuccess()) {
+                val errBody = response.bodyAsText()
+                throw IllegalStateException("Supabase Auth silme hatası (HTTP ${response.status.value}): $errBody")
+            }
+        } finally {
+            http.close()
+        }
+
+        // 5. Clear local session
+        try {
+            Supabase.client.auth.signOut()
+        } catch (_: Exception) {
         }
     }
 }

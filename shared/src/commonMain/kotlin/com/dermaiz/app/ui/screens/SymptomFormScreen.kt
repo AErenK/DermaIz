@@ -110,66 +110,18 @@ fun SymptomFormScreen(
         if (isFollowUp && !refId.isNullOrBlank()) "$base [TakipRef:$refId]" else base
     }
 
-    GlassBackdrop {
-        Scaffold(
-            topBar = {
-                Surface(color = GlassPillColor, modifier = Modifier.fillMaxWidth()) {
-                    Column {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .statusBarsPadding()
-                                .height(56.dp)
-                                .padding(horizontal = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            TextButton(
-                                onClick = {
-                                    focusManager.clearFocus()
-                                    keyboardController?.hide()
-                                    onBack()
-                                },
-                                enabled = !isSubmitting
-                            ) {
-                                Text("← Fotoğraf Seçimine Dön", color = SecondaryAzure, fontWeight = FontWeight.SemiBold)
-                            }
-                        }
-                        HorizontalDivider(color = BorderSubtle.copy(alpha = 0.7f), thickness = 1.dp)
-                    }
-                }
-            },
-            containerColor = Color.Transparent
-        ) { innerPadding ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .navigationBarsPadding()
-                    .imePadding()
-                    .pointerInput(Unit) {
-                        detectTapGestures(onTap = {
-                            focusManager.clearFocus()
-                            keyboardController?.hide()
-                        })
-                    }
-                    .padding(20.dp)
-                    .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.Start,
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        text = "Klinik Anamnez & Hekim Seçimi",
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = PrimaryNavy
-                    )
-                    Text(
-                        text = "Lezyon bilgilerinizi doldurun ve kaydın iletileceği hastane/hekimi seçin.",
-                        fontSize = 13.sp,
-                        color = OnSurfaceVariant
-                    )
-                }
+    DermaHeroSheetScaffold(
+        title = "Klinik Anamnez & Hekim Seçimi",
+        subtitle = "Lezyon bilgilerinizi doldurun ve kaydın iletileceği hastane/hekimi seçin.",
+        badgeText = "Adım 2 • Ön Değerlendirme",
+        onBack = {
+            if (!isSubmitting) {
+                focusManager.clearFocus()
+                keyboardController?.hide()
+                onBack()
+            }
+        }
+    ) {
 
                 // -1. Başvuru Türü (Yeni Şikâyet / Önceki Kaydın Takibi)
                 if (previousRecords.isNotEmpty()) {
@@ -276,7 +228,7 @@ fun SymptomFormScreen(
                                     focusManager.clearFocus()
                                     keyboardController?.hide()
                                 }),
-                                shape = RoundedCornerShape(10.dp),
+                                shape = RoundedCornerShape(16.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedContainerColor = SurfaceBg,
                                     unfocusedContainerColor = SurfaceBg,
@@ -463,7 +415,7 @@ fun SymptomFormScreen(
                                     keyboardController?.hide()
                                 }
                             ),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(16.dp),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedContainerColor = SurfaceBg,
                                 unfocusedContainerColor = SurfaceBg,
@@ -585,7 +537,7 @@ fun SymptomFormScreen(
                                     keyboardController?.hide()
                                 }
                             ),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(16.dp),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedContainerColor = SurfaceBg,
                                 unfocusedContainerColor = SurfaceBg,
@@ -601,7 +553,7 @@ fun SymptomFormScreen(
                 if (errorMessage != null) {
                     Surface(
                         color = ErrorContainerBg,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
@@ -613,7 +565,10 @@ fun SymptomFormScreen(
                     }
                 }
 
-                Button(
+                DermaGradientPillButton(
+                    text = "Analizi Başlat ve Gönder",
+                    isLoading = isSubmitting,
+                    enabled = !isSubmitting && selectedDuration.isNotBlank() && combinedChanges.isNotBlank() && (selectedDoctor != null || doctors.isEmpty()),
                     onClick = {
                         focusManager.clearFocus()
                         keyboardController?.hide()
@@ -626,23 +581,8 @@ fun SymptomFormScreen(
                             selectedDoctor,
                             combinedChanges.ifBlank { "Belirti belirtilmedi" }
                         )
-                    },
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = ButtonNavy),
-                    modifier = Modifier.fillMaxWidth().height(54.dp),
-                    enabled = !isSubmitting && selectedDuration.isNotBlank() && combinedChanges.isNotBlank() && (selectedDoctor != null || doctors.isEmpty())
-                ) {
-                    if (isSubmitting) {
-                        CircularProgressIndicator(
-                            color = Color.White,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    } else {
-                        Text("Analizi Başlat ve Gönder", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                     }
-                }
-            }
-        }
+                )
     }
 }
 
@@ -656,7 +596,7 @@ private fun DoctorChoiceRow(
 ) {
     Surface(
         color = if (selected) SurfaceContainerHigh.copy(alpha = 0.85f) else SurfaceBg,
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(16.dp),
         border = BorderStroke(1.dp, if (selected) SecondaryAzure else BorderSubtle),
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)
     ) {

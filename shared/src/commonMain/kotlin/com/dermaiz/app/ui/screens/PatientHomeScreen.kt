@@ -14,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -28,6 +29,9 @@ import com.dermaiz.app.network.AnalysisApiClient
 import com.dermaiz.app.network.LesionRepository
 import com.dermaiz.app.network.Supabase
 import com.dermaiz.app.toImageBitmap
+import dermaiz.shared.generated.resources.Res
+import dermaiz.shared.generated.resources.dermaiz_logo
+import org.jetbrains.compose.resources.painterResource
 import io.github.jan.supabase.auth.auth
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -256,15 +260,14 @@ fun PatientHomeScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Box(
+                                Image(
+                                    painter = painterResource(Res.drawable.dermaiz_logo),
+                                    contentDescription = "Dermaİz logosu",
+                                    contentScale = ContentScale.Crop,
                                     modifier = Modifier
-                                        .size(30.dp)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(ButtonNavy),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    MedicalCrossIcon(tint = Color.White, modifier = Modifier.size(16.dp))
-                                }
+                                        .size(32.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                )
                                 Text(
                                     text = when (selectedTab) {
                                         0 -> "Dermaİz"
@@ -310,13 +313,20 @@ fun PatientHomeScreen(
                     // TAB 0: ANA SAYFA
                     0 -> {
                         Surface(
-                            color = PrimaryNavy,
-                            shape = RoundedCornerShape(18.dp),
-                            shadowElevation = 6.dp,
+                            color = Color.Transparent,
+                            shape = RoundedCornerShape(24.dp),
+                            shadowElevation = 10.dp,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
-                                modifier = Modifier.padding(20.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(
+                                        Brush.linearGradient(
+                                            listOf(Color(0xFF0254AA), Color(0xFF0284C7), Color(0xFF0EA5E9))
+                                        )
+                                    )
+                                    .padding(22.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Text(
@@ -379,14 +389,10 @@ fun PatientHomeScreen(
                                     textAlign = TextAlign.Center
                                 )
 
-                                Button(
-                                    onClick = { onNavigateToAnalysis(null) },
-                                    shape = RoundedCornerShape(12.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = SecondaryAzure),
-                                    modifier = Modifier.fillMaxWidth().height(48.dp)
-                                ) {
-                                    Text("Fotoğraf Yükle ve Başla", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
-                                }
+                                DermaGradientPillButton(
+                                    text = "Fotoğraf Yükle ve Başla",
+                                    onClick = { onNavigateToAnalysis(null) }
+                                )
                             }
                         }
 
@@ -925,6 +931,30 @@ fun PatientHomeScreen(
                                     shape = RoundedCornerShape(10.dp),
                                     modifier = Modifier.fillMaxWidth()
                                 )
+                                val riskPoints = (when (sunExposure) { "Yüksek" -> 2; "Orta" -> 1; else -> 0 }) +
+                                    (if (usesSunscreen) 0 else 1) +
+                                    (if (familySkinCancer) 2 else 0) +
+                                    (if (previousLesionRemoval) 2 else 0) +
+                                    (if (skinType.contains("Tip I")) 1 else 0)
+                                val riskLabel = when {
+                                    riskPoints >= 5 -> "Yüksek Farkındalık" to ErrorColor
+                                    riskPoints >= 3 -> "Orta Farkındalık" to WarningColor
+                                    else -> "Düşük Farkındalık" to SuccessColor
+                                }
+                                Surface(
+                                    color = riskLabel.second.copy(alpha = 0.10f),
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(12.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text("Cilt Risk Farkındalık: ${riskLabel.first}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = riskLabel.second)
+                                        Text("$riskPoints / 8", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = riskLabel.second)
+                                    }
+                                }
                                 if (healthSaveMsg != null) {
                                     Text(healthSaveMsg!!, fontSize = 12.sp, color = SecondaryAzure, fontWeight = FontWeight.SemiBold)
                                 }
@@ -1069,6 +1099,77 @@ fun PatientHomeScreen(
                         ) {
                             Text("Oturumu Kapat", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                         }
+
+                        var showDeleteAccountDialog by remember { mutableStateOf(false) }
+                        var isDeletingAccount by remember { mutableStateOf(false) }
+                        var deleteAccountError by remember { mutableStateOf<String?>(null) }
+
+                        if (deleteAccountError != null) {
+                            Text(
+                                text = deleteAccountError!!,
+                                color = ErrorColor,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+
+                        OutlinedButton(
+                            onClick = {
+                                deleteAccountError = null
+                                showDeleteAccountDialog = true
+                            },
+                            enabled = !isDeletingAccount,
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, ErrorColor.copy(alpha = 0.65f)),
+                            modifier = Modifier.fillMaxWidth().height(48.dp)
+                        ) {
+                            Text(
+                                text = if (isDeletingAccount) "Hesap Siliniyor..." else "Hesabımı ve Tüm Verilerimi Kalıcı Sil",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = ErrorColor
+                            )
+                        }
+
+                        if (showDeleteAccountDialog) {
+                            AlertDialog(
+                                onDismissRequest = { if (!isDeletingAccount) showDeleteAccountDialog = false },
+                                title = { Text("Hesabı Kalıcı Olarak Sil") },
+                                text = { Text("Bu işlem geri alınamaz. Supabase üzerindeki hesabınız, lezyon fotoğraflarınız ve analiz kayıtlarınız kalıcı olarak silinecektir.") },
+                                confirmButton = {
+                                    TextButton(
+                                        onClick = {
+                                            val uid = currentUser?.id ?: return@TextButton
+                                            scope.launch {
+                                                isDeletingAccount = true
+                                                deleteAccountError = null
+                                                try {
+                                                    LesionRepository.deleteUserAccountAndData(uid)
+                                                    showDeleteAccountDialog = false
+                                                    onLogout()
+                                                } catch (e: Exception) {
+                                                    showDeleteAccountDialog = false
+                                                    deleteAccountError = "Hesap silinemedi: ${e.message}"
+                                                } finally {
+                                                    isDeletingAccount = false
+                                                }
+                                            }
+                                        },
+                                        enabled = !isDeletingAccount
+                                    ) {
+                                        Text("Kalıcı Sil", color = ErrorColor, fontWeight = FontWeight.Bold)
+                                    }
+                                },
+                                dismissButton = {
+                                    TextButton(
+                                        onClick = { showDeleteAccountDialog = false },
+                                        enabled = !isDeletingAccount
+                                    ) {
+                                        Text("Vazgeç")
+                                    }
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -1145,16 +1246,18 @@ private fun PatientRecordCard(record: LesionRecord, allRecords: List<LesionRecor
                     if (previous != null) {
                         HorizontalDivider(color = BorderSubtle.copy(alpha = 0.6f))
                         Text("Gelişim Zaman Çizelgesi", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = PrimaryNavy)
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("Önceki (${previous.duration})", fontSize = 11.sp, color = OnSurfaceVariant)
-                                PatientThumbnail(url = previous.imageUrl, modifier = Modifier.fillMaxWidth().height(100.dp))
-                            }
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("Güncel (${record.duration})", fontSize = 11.sp, color = OnSurfaceVariant)
-                                PatientThumbnail(url = record.imageUrl, modifier = Modifier.fillMaxWidth().height(100.dp))
-                            }
+                        var prevBmp by remember(previous.imageUrl) { mutableStateOf<ImageBitmap?>(null) }
+                        var currBmp by remember(record.imageUrl) { mutableStateOf<ImageBitmap?>(null) }
+                        LaunchedEffect(previous.imageUrl, record.imageUrl) {
+                            try { prevBmp = patientImageHttpClient.get(previous.imageUrl).body<ByteArray>().toImageBitmap() } catch (_: Exception) {}
+                            try { currBmp = patientImageHttpClient.get(record.imageUrl).body<ByteArray>().toImageBitmap() } catch (_: Exception) {}
                         }
+                        BeforeAfterComparisonSlider(
+                            beforeBitmap = prevBmp,
+                            afterBitmap = currBmp,
+                            beforeLabel = "Önceki (${previous.duration})",
+                            afterLabel = "Güncel (${record.duration})"
+                        )
                     }
                     if (!record.doctorNotes.isNullOrBlank()) {
                         HorizontalDivider(color = BorderSubtle.copy(alpha = 0.6f))

@@ -49,104 +49,108 @@ struct PatientTabView: View {
 
     private var patientHomeTab: some View {
         NavigationStack {
-            DermaBackdrop {
-                ScrollView {
-                    VStack(spacing: 16) {
-                        GlassCard {
-                            HStack(alignment: .top, spacing: 12) {
-                                Image(systemName: "info.circle.fill")
-                                    .font(.title3)
-                                    .foregroundStyle(DermaColors.secondaryAzure)
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text("Ön Değerlendirme Prototipi")
-                                        .font(.subheadline.weight(.bold))
-                                        .foregroundStyle(DermaColors.primaryNavy)
-                                    Text("Dermaİz kesin tanı koymaz; lezyon fotoğrafınızı ve klinik belirtilerinizi seçtiğiniz hekime öncelik sıralamasıyla iletir.")
-                                        .font(.footnote)
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-                        }
-
-                        GlassCard {
-                            VStack(alignment: .leading, spacing: 14) {
-                                HStack {
-                                    ZStack {
-                                        Circle()
-                                            .fill(DermaColors.secondaryAzure.opacity(0.14))
-                                            .frame(width: 48, height: 48)
-                                        Image(systemName: "camera.viewfinder")
-                                            .font(.title2)
-                                            .foregroundStyle(DermaColors.secondaryAzure)
-                                    }
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text("Yeni Cilt Analizi")
-                                            .font(.headline)
-                                            .foregroundStyle(DermaColors.primaryNavy)
-                                        Text("Kamera veya galeriden fotoğraf yükleyin")
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                    }
-                                    Spacer()
-                                }
-
-                                Button {
-                                    preselectedDoctor = nil
-                                    showAnalysisSheet = true
-                                } label: {
-                                    HStack {
-                                        Image(systemName: "plus.circle.fill")
-                                        Text("Analizi Başlat")
-                                            .font(.headline)
-                                    }
-                                    .frame(maxWidth: .infinity)
-                                    .frame(height: 48)
-                                    .background(DermaColors.buttonBg, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                    .foregroundStyle(.white)
-                                }
-                            }
-                        }
-
-                        GlassCard {
-                            VStack(alignment: .leading, spacing: 10) {
-                                Text("ABCDE Kontrol Rehberi")
-                                    .font(.subheadline.weight(.bold))
-                                    .foregroundStyle(DermaColors.primaryNavy)
-                                abcdeRow("A", "Asimetri", "Benin iki yarısının şekil olarak birbirine benzememesi")
-                                abcdeRow("B", "Sınır (Border)", "Kenarların girintili çıkıntılı veya belirsiz olması")
-                                abcdeRow("C", "Renk (Color)", "Tek bir ben içinde birden fazla renk tonu bulunması")
-                                abcdeRow("D", "Çap (Diameter)", "6 mm'den büyük olması veya giderek genişlemesi")
-                                abcdeRow("E", "Değişim (Evolving)", "Boyut, şekil, renk değişimi veya kanama/kaşıntı")
-                            }
-                        }
-
-                        GlassCard {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text("Akademik AI Modeli")
-                                        .font(.caption.weight(.bold))
-                                        .foregroundStyle(DermaColors.primaryNavy)
-                                    Text("ConvNeXt-Tiny (Hibrit v5 • 19 Sınıf) • %83.68 Test Doğruluğu")
-                                        .font(.caption2)
-                                        .foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                Image(systemName: "cpu")
-                                    .foregroundStyle(DermaColors.secondaryAzure)
-                            }
-                        }
-                    }
-                    .padding(16)
-                }
-            }
-            .navigationTitle("Merhaba, \(appState.session.fullName.isEmpty ? "Hasta" : appState.session.fullName)")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+            DermaHeroSheetScaffold(
+                title: "Merhaba, \(appState.session.fullName.isEmpty ? "Hasta" : appState.session.fullName)",
+                subtitle: "Fotoğraf yükleyin, saniyeler içinde klinik ön değerlendirme alın.",
+                badgeText: "19 Sınıf • Hibrit v5 AI",
+                onBack: nil,
+                trailingAction: {
                     Button { loadAll() } label: {
                         Image(systemName: "arrow.clockwise")
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 36, height: 36)
+                            .background(Color.white.opacity(0.18), in: Circle())
+                    }
+                    .buttonStyle(DermaSpringButtonStyle())
+                }
+            ) {
+                // Quick Stats Row
+                HStack(spacing: 10) {
+                    miniStat("Toplam", "\(records.count)", DermaColors.primaryNavy)
+                    miniStat("Bekleyen", "\(records.filter { $0.status != "reviewed" }.count)", DermaColors.warning)
+                    miniStat("İncelenen", "\(records.filter { $0.status == "reviewed" }.count)", DermaColors.success)
+                }
+
+                // Primary Action Card
+                GlassCard(cornerRadius: 22) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack(spacing: 12) {
+                            ZStack {
+                                Circle()
+                                    .fill(DermaColors.secondaryAzure.opacity(0.14))
+                                    .frame(width: 48, height: 48)
+                                Image(systemName: "camera.viewfinder")
+                                    .font(.title2)
+                                    .foregroundStyle(DermaColors.secondaryAzure)
+                            }
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Yeni Cilt Analizi")
+                                    .font(.headline)
+                                    .foregroundStyle(DermaColors.primaryNavy)
+                                Text("Kamera veya galeriden fotoğraf yükleyin")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                        }
+
+                        DermaGradientPillButton(title: "Analizi Başlat") {
+                            preselectedDoctor = nil
+                            showAnalysisSheet = true
+                        }
+                    }
+                }
+
+                // Prototype Info
+                GlassCard(cornerRadius: 18) {
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: "info.circle.fill")
+                            .font(.title3)
+                            .foregroundStyle(DermaColors.secondaryAzure)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Ön Değerlendirme Prototipi")
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(DermaColors.primaryNavy)
+                            Text("Dermaİz kesin tanı koymaz; lezyon fotoğrafınızı ve belirtilerinizi seçtiğiniz hekime öncelik sıralamasıyla iletir.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+
+                // ABCDE Guide
+                GlassCard(cornerRadius: 18) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("ABCDE Kontrol Rehberi")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(DermaColors.primaryNavy)
+                        abcdeRow("A", "Asimetri", "Benin iki yarısının şekil olarak birbirine benzememesi")
+                        abcdeRow("B", "Sınır (Border)", "Kenarların girintili çıkıntılı veya belirsiz olması")
+                        abcdeRow("C", "Renk (Color)", "Tek bir ben içinde birden fazla renk tonu bulunması")
+                        abcdeRow("D", "Çap (Diameter)", "6 mm'den büyük olması veya giderek genişlemesi")
+                        abcdeRow("E", "Değişim (Evolving)", "Boyut, şekil, renk değişimi veya kanama/kaşıntı")
+                    }
+                }
+
+                // Academic Model Card
+                GlassCard(cornerRadius: 18) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Akademik AI Modeli")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(DermaColors.primaryNavy)
+                            Text("ConvNeXt-Tiny (Hibrit v5 • 19 Sınıf) • %83.68 Test Doğruluğu")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Image(systemName: "cpu")
+                            .foregroundStyle(DermaColors.secondaryAzure)
                     }
                 }
             }
+            .navigationBarHidden(true)
         }
     }
 
@@ -310,6 +314,34 @@ struct PatientTabView: View {
                         miniStat("Yüksek Risk", "\(highCount)", DermaColors.danger)
                     }
                     .padding(.vertical, 4)
+                }
+
+                Section("Cilt Risk Farkındalık Özeti") {
+                    let riskPoints = (hp.sunExposure == "Yüksek" ? 2 : (hp.sunExposure == "Orta" ? 1 : 0))
+                        + (hp.usesSunscreen ? 0 : 1)
+                        + (hp.familySkinCancer ? 2 : 0)
+                        + (hp.previousLesionRemoval ? 2 : 0)
+                        + (hp.skinType.contains("Tip I") || hp.skinType.contains("Tip II") ? 1 : 0)
+                    let level: (String, Color, String) = riskPoints >= 5
+                        ? ("Yüksek Farkındalık", DermaColors.danger, "Düzenli güneş koruması ve yılda en az 1 dermatoloji kontrolü önerilir.")
+                        : (riskPoints >= 3
+                           ? ("Orta Farkındalık", DermaColors.warning, "Güneş koruyucu alışkanlığınızı sürdürün ve benlerinizi ABCDE ile takip edin.")
+                           : ("Düşük Farkındalık", DermaColors.success, "Mevcut koruma alışkanlıklarınız iyi görünüyor; şüpheli değişimlerde analiz oluşturun."))
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text(level.0)
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(level.1)
+                            Spacer()
+                            Text("Skor: \(riskPoints)/8")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                        }
+                        Text(level.2)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 2)
                 }
 
                 Section("Kişisel Bilgiler") {
@@ -963,24 +995,12 @@ struct PatientRecordDetailView: View {
                                 Text("Gelişim Zaman Çizelgesi")
                                     .font(.subheadline.weight(.bold))
                                     .foregroundStyle(DermaColors.primaryNavy)
-                                HStack(spacing: 12) {
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text("Önceki (\(previous.duration))").font(.caption2).foregroundStyle(.secondary)
-                                        AsyncImage(url: URL(string: previous.imageUrl)) { ph in
-                                            if let im = ph.image { im.resizable().scaledToFill() } else { Color.gray.opacity(0.15) }
-                                        }
-                                        .frame(maxWidth: .infinity).frame(height: 120)
-                                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                                    }
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text("Güncel (\(record.duration))").font(.caption2).foregroundStyle(.secondary)
-                                        AsyncImage(url: URL(string: record.imageUrl)) { ph in
-                                            if let im = ph.image { im.resizable().scaledToFill() } else { Color.gray.opacity(0.15) }
-                                        }
-                                        .frame(maxWidth: .infinity).frame(height: 120)
-                                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                                    }
-                                }
+                                DermaBeforeAfterSlider(
+                                    beforeUrl: previous.imageUrl,
+                                    afterUrl: record.imageUrl,
+                                    beforeLabel: "Önceki (\(previous.duration))",
+                                    afterLabel: "Güncel (\(record.duration))"
+                                )
                             }
                         }
                     }

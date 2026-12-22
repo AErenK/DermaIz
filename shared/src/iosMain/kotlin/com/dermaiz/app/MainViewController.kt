@@ -384,6 +384,30 @@ object IosDermaBridge {
         }
     }
 
+    fun sendPasswordReset(
+        email: String,
+        onSuccess: (String) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        scope.launch {
+            try {
+                val clean = email.trim()
+                if (clean.isBlank()) {
+                    withContext(Dispatchers.Main) { onError("Lütfen geçerli bir e-posta adresi girin.") }
+                    return@launch
+                }
+                Supabase.client.auth.resetPasswordForEmail(clean)
+                withContext(Dispatchers.Main) {
+                    onSuccess("Şifre sıfırlama bağlantısı $clean adresine gönderildi.")
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    onError("Şifre sıfırlama hatası: ${e.message ?: "Bilinmeyen hata"}")
+                }
+            }
+        }
+    }
+
     fun signOut(onDone: () -> Unit) {
         scope.launch {
             try {
@@ -391,6 +415,27 @@ object IosDermaBridge {
             } catch (_: Exception) {
             }
             withContext(Dispatchers.Main) { onDone() }
+        }
+    }
+
+    fun deleteAccountAndData(
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        scope.launch {
+            try {
+                val uid = Supabase.client.auth.currentUserOrNull()?.id
+                if (uid.isNullOrBlank()) {
+                    withContext(Dispatchers.Main) { onError("Aktif kullanıcı oturumu bulunamadı.") }
+                    return@launch
+                }
+                LesionRepository.deleteUserAccountAndData(uid)
+                withContext(Dispatchers.Main) { onSuccess() }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    onError("Hesap silinemedi: ${e.message ?: "Bilinmeyen hata"}")
+                }
+            }
         }
     }
 

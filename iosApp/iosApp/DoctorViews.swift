@@ -125,18 +125,30 @@ struct DoctorTabView: View {
         let reviewed = records.filter { $0.status == "reviewed" }.count
 
         return NavigationStack {
-            DermaBackdrop {
-                ScrollView {
-                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
-                        statCard("Toplam Vaka", value: "\(total)", icon: "folder.fill", color: DermaColors.primaryNavy)
-                        statCard("Bekleyen", value: "\(pending)", icon: "clock.fill", color: DermaColors.warning)
-                        statCard("Yüksek Öncelik", value: "\(high)", icon: "exclamationmark.triangle.fill", color: DermaColors.danger)
-                        statCard("İncelenen", value: "\(reviewed)", icon: "checkmark.seal.fill", color: DermaColors.success)
+            DermaHeroSheetScaffold(
+                title: "Klinik Özet",
+                subtitle: "Triyaj havuzundaki aktif ve incelenmiş vakaların anlık dağılımı.",
+                badgeText: "Hekim Paneli",
+                onBack: nil,
+                trailingAction: {
+                    Button { loadCases() } label: {
+                        Image(systemName: "arrow.clockwise")
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 36, height: 36)
+                            .background(Color.white.opacity(0.18), in: Circle())
                     }
-                    .padding(16)
+                    .buttonStyle(DermaSpringButtonStyle())
+                }
+            ) {
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
+                    statCard("Toplam Vaka", value: "\(total)", icon: "folder.fill", color: DermaColors.primaryNavy)
+                    statCard("Bekleyen", value: "\(pending)", icon: "clock.fill", color: DermaColors.warning)
+                    statCard("Yüksek Öncelik", value: "\(high)", icon: "exclamationmark.triangle.fill", color: DermaColors.danger)
+                    statCard("İncelenen", value: "\(reviewed)", icon: "checkmark.seal.fill", color: DermaColors.success)
                 }
             }
-            .navigationTitle("Klinik Özet")
+            .navigationBarHidden(true)
         }
     }
 
@@ -289,6 +301,13 @@ struct DoctorCaseDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var doctorPriority: String = "Orta"
     @State private var doctorNotes: String = ""
+    @State private var gradcamOpacity: Double = 0.55
+    private let quickNoteTemplates = [
+        "Klinik muayene önerilir",
+        "14 gün sonra kontrol fotoğrafı",
+        "İyi huylu görünüm, takip yeterli",
+        "Dermoskopi / biyopsi önerilir"
+    ]
     @State private var isSaving = false
     @State private var saveError: String?
     @State private var zoomImageUrl: String?
@@ -373,6 +392,36 @@ struct DoctorCaseDetailView: View {
                             }
                         }
 
+                        if !record.gradcamUrl.isEmpty && !record.imageUrl.isEmpty {
+                            VStack(alignment: .leading, spacing: 6) {
+                                HStack {
+                                    Text("Grad-CAM Bindirme & Opaklık")
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(DermaColors.primaryNavy)
+                                    Spacer()
+                                    Text("%\(Int(gradcamOpacity * 100))")
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(DermaColors.secondaryAzure)
+                                }
+                                ZStack {
+                                    AsyncImage(url: URL(string: record.imageUrl)) { phase in
+                                        if let img = phase.image { img.resizable().scaledToFill() } else { Color.gray.opacity(0.1) }
+                                    }
+                                    AsyncImage(url: URL(string: record.gradcamUrl)) { phase in
+                                        if let img = phase.image { img.resizable().scaledToFill().opacity(gradcamOpacity) } else { Color.clear }
+                                    }
+                                }
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 180)
+                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+                                Slider(value: $gradcamOpacity, in: 0...1)
+                                    .tint(DermaColors.secondaryAzure)
+                            }
+                            .padding(10)
+                            .background(Color(.secondarySystemBackground).opacity(0.65), in: RoundedRectangle(cornerRadius: 12))
+                        }
+
                         if record.hasAiResult {
                             let display = IosDermaBridge.shared.getClassDisplayName(code: record.aiPrediction)
                             let summary = IosDermaBridge.shared.getClassClinicalSummary(code: record.aiPrediction)
@@ -401,10 +450,12 @@ struct DoctorCaseDetailView: View {
                             Text("Zaman İçi Lezyon Takibi")
                                 .font(.subheadline.weight(.bold))
                                 .foregroundStyle(DermaColors.primaryNavy)
-                            HStack(spacing: 12) {
-                                imageBox(title: "Önceki (\(previous.duration))", urlString: previous.imageUrl)
-                                imageBox(title: "Güncel (\(record.duration))", urlString: record.imageUrl)
-                            }
+                            DermaBeforeAfterSlider(
+                                beforeUrl: previous.imageUrl,
+                                afterUrl: record.imageUrl,
+                                beforeLabel: "Önceki (\(previous.duration))",
+                                afterLabel: "Güncel (\(record.duration))"
+                            )
                         }
                     }
                 }
@@ -422,6 +473,29 @@ struct DoctorCaseDetailView: View {
                         }
                         .pickerStyle(.segmented)
 
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(quickNoteTemplates, id: \.self) { tpl in
+                                    Button {
+                                        DermaHaptics.light()
+                                        if doctorNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                            doctorNotes = tpl
+                                        } else if !doctorNotes.contains(tpl) {
+                                            doctorNotes = doctorNotes.trimmingCharacters(in: .whitespacesAndNewlines) + ". " + tpl
+                                        }
+                                    } label: {
+                                        Text(tpl)
+                                            .font(.caption2.weight(.semibold))
+                                            .padding(.horizontal, 10)
+                                            .padding(.vertical, 6)
+                                            .background(DermaColors.secondaryAzure.opacity(0.12), in: Capsule())
+                                            .foregroundStyle(DermaColors.secondaryAzure)
+                                    }
+                                    .buttonStyle(DermaSpringButtonStyle())
+                                }
+                            }
+                        }
+
                         TextField("Klinik değerlendirme notu...", text: $doctorNotes, axis: .vertical)
                             .lineLimit(3...6)
                             .padding(10)
@@ -431,20 +505,13 @@ struct DoctorCaseDetailView: View {
                             Text(saveError).font(.caption).foregroundStyle(DermaColors.danger)
                         }
 
-                        Button {
+                        DermaGradientPillButton(
+                            title: "Değerlendirmeyi Kaydet",
+                            isLoading: isSaving,
+                            showArrow: false
+                        ) {
                             saveEvaluation()
-                        } label: {
-                            HStack {
-                                Spacer()
-                                if isSaving { ProgressView().tint(.white) }
-                                else { Text("Değerlendirmeyi Kaydet").font(.headline) }
-                                Spacer()
-                            }
-                            .frame(height: 48)
-                            .background(DermaColors.buttonBg, in: RoundedRectangle(cornerRadius: 14))
-                            .foregroundStyle(.white)
                         }
-                        .disabled(isSaving)
                     }
                 }
             }

@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
@@ -33,7 +34,11 @@ import com.dermaiz.app.model.DoctorProfile
 import com.dermaiz.app.model.LesionRecord
 import com.dermaiz.app.network.LesionRepository
 import com.dermaiz.app.network.Supabase
+import com.dermaiz.app.rememberClinicalActions
 import com.dermaiz.app.toImageBitmap
+import dermaiz.shared.generated.resources.Res
+import dermaiz.shared.generated.resources.dermaiz_logo
+import org.jetbrains.compose.resources.painterResource
 import io.github.jan.supabase.auth.auth
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -212,6 +217,7 @@ private fun DoctorGlassNavTab(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DoctorEvaluationScreen(
     onLogout: () -> Unit = {},
@@ -233,6 +239,14 @@ fun DoctorEvaluationScreen(
 
     var selectedPriority by remember { mutableStateOf("Orta") }
     var doctorNotes by remember { mutableStateOf("") }
+    var gradcamOpacity by remember { mutableStateOf(0.55f) }
+    val clinicalActions = rememberClinicalActions()
+    val quickNoteTemplates = listOf(
+        "Klinik muayene önerilir",
+        "14 gün sonra kontrol fotoğrafı",
+        "İyi huylu görünüm, takip yeterli",
+        "Dermoskopi / biyopsi önerilir"
+    )
     var zoomedImage by remember { mutableStateOf<Pair<String, ImageBitmap>?>(null) }
 
     val currentUser = Supabase.client.auth.currentUserOrNull()
@@ -244,6 +258,9 @@ fun DoctorEvaluationScreen(
     var doctorCity by remember { mutableStateOf("Burdur") }
     var profileMessage by remember { mutableStateOf<String?>(null) }
     var isSavingProfile by remember { mutableStateOf(false) }
+    var showDeleteAccountDialog by remember { mutableStateOf(false) }
+    var isDeletingAccount by remember { mutableStateOf(false) }
+    var deleteAccountError by remember { mutableStateOf<String?>(null) }
 
     suspend fun loadRecords() {
         isLoading = true
@@ -366,15 +383,14 @@ fun DoctorEvaluationScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Box(
+                                Image(
+                                    painter = painterResource(Res.drawable.dermaiz_logo),
+                                    contentDescription = "Dermaİz logosu",
+                                    contentScale = ContentScale.Crop,
                                     modifier = Modifier
-                                        .size(30.dp)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(ButtonNavy),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    MedicalCrossIcon(tint = Color.White, modifier = Modifier.size(16.dp))
-                                }
+                                        .size(32.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                )
                                 Text(
                                     text = when (selectedTab) {
                                         0 -> "Hekim Triyaj Paneli"
@@ -673,6 +689,15 @@ fun DoctorEvaluationScreen(
                                                 )
                                             }
 
+                                            if (!current.gradcamUrl.isNullOrBlank() && !current.imageUrl.isNullOrBlank()) {
+                                                GradCamBlendCard(
+                                                    originalUrl = current.imageUrl,
+                                                    gradcamUrl = current.gradcamUrl,
+                                                    opacity = gradcamOpacity,
+                                                    onOpacityChange = { gradcamOpacity = it }
+                                                )
+                                            }
+
                                             val previousRecord = if (followUpId != null) {
                                                 records.firstOrNull { it.id == followUpId && it.id != current.id }
                                             } else {
@@ -681,30 +706,23 @@ fun DoctorEvaluationScreen(
                                             if (previousRecord != null) {
                                                 HorizontalDivider(color = BorderSubtle.copy(alpha = 0.7f), thickness = 1.dp)
                                                 Text(
-                                                    text = "Zaman İçi Lezyon Takibi (Seçilen Önceki Başvuru)",
+                                                    text = "Zaman İçi Lezyon Takibi (Kaydırmalı Karşılaştırma)",
                                                     fontSize = 13.sp,
                                                     fontWeight = FontWeight.Bold,
                                                     color = PrimaryNavy
                                                 )
-                                                Row(
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                                ) {
-                                                    RemoteLesionImage(
-                                                        url = previousRecord.imageUrl,
-                                                        label = "Önceki (${previousRecord.duration})",
-                                                        emptyText = "Görsel yok",
-                                                        modifier = Modifier.weight(1f),
-                                                        onImageClick = { bmp -> zoomedImage = "Önceki Başvuru" to bmp }
-                                                    )
-                                                    RemoteLesionImage(
-                                                        url = current.imageUrl,
-                                                        label = "Güncel (${current.duration})",
-                                                        emptyText = "Görsel yok",
-                                                        modifier = Modifier.weight(1f),
-                                                        onImageClick = { bmp -> zoomedImage = "Güncel Başvuru" to bmp }
-                                                    )
+                                                var prevBmp by remember(previousRecord.imageUrl) { mutableStateOf<ImageBitmap?>(null) }
+                                                var currBmp by remember(current.imageUrl) { mutableStateOf<ImageBitmap?>(null) }
+                                                LaunchedEffect(previousRecord.imageUrl, current.imageUrl) {
+                                                    try { prevBmp = imageHttpClient.get(previousRecord.imageUrl).body<ByteArray>().toImageBitmap() } catch (_: Exception) {}
+                                                    try { currBmp = imageHttpClient.get(current.imageUrl).body<ByteArray>().toImageBitmap() } catch (_: Exception) {}
                                                 }
+                                                BeforeAfterComparisonSlider(
+                                                    beforeBitmap = prevBmp,
+                                                    afterBitmap = currBmp,
+                                                    beforeLabel = "Önceki (${previousRecord.duration})",
+                                                    afterLabel = "Güncel (${current.duration})"
+                                                )
                                             }
 
                                             HorizontalDivider(color = BorderSubtle.copy(alpha = 0.7f), thickness = 1.dp)
@@ -810,6 +828,31 @@ fun DoctorEvaluationScreen(
                                         }
                                     }
 
+                                    Text(
+                                        text = "Hızlı Not Şablonları",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = OnSurfaceVariant,
+                                        modifier = Modifier.padding(bottom = 6.dp)
+                                    )
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                                        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)
+                                    ) {
+                                        quickNoteTemplates.forEach { tpl ->
+                                            SuggestionChip(
+                                                onClick = {
+                                                    doctorNotes = if (doctorNotes.isBlank()) tpl
+                                                    else if (doctorNotes.contains(tpl)) doctorNotes
+                                                    else "${doctorNotes.trim()}. $tpl"
+                                                },
+                                                label = { Text(tpl, fontSize = 11.sp) },
+                                                shape = RoundedCornerShape(999.dp)
+                                            )
+                                        }
+                                    }
+
                                     OutlinedTextField(
                                         value = doctorNotes,
                                         onValueChange = { doctorNotes = it },
@@ -842,11 +885,35 @@ fun DoctorEvaluationScreen(
                                         )
                                     }
 
-                                    Button(
+                                    OutlinedButton(
+                                        onClick = {
+                                            clinicalActions.exportAndSharePdf(
+                                                title = lesionClassDisplayName(current.aiPrediction),
+                                                bodyLocation = current.bodyLocation.orEmpty(),
+                                                duration = current.duration,
+                                                priority = selectedPriority,
+                                                statusText = if (current.status == "reviewed") "İncelendi" else "Bekliyor",
+                                                explanation = lesionClinicalSummary(current.aiPrediction),
+                                                doctorName = doctorFullName.ifBlank { doctorEmail },
+                                                doctorNotes = doctorNotes
+                                            )
+                                        },
+                                        shape = RoundedCornerShape(27.dp),
+                                        border = BorderStroke(1.dp, SecondaryAzure),
+                                        modifier = Modifier.fillMaxWidth().height(46.dp).padding(bottom = 0.dp)
+                                    ) {
+                                        Text("Vaka Özetini PDF Olarak Paylaş", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = SecondaryAzure)
+                                    }
+                                    Spacer(modifier = Modifier.height(10.dp))
+
+                                    DermaGradientPillButton(
+                                        text = "Değerlendirmeyi Kaydet",
+                                        isLoading = isSaving,
+                                        enabled = current.id != null,
                                         onClick = {
                                             focusManager.clearFocus()
                                             keyboardController?.hide()
-                                            val id = current.id ?: return@Button
+                                            val id = current.id ?: return@DermaGradientPillButton
                                             scope.launch {
                                                 isSaving = true
                                                 statusMessage = null
@@ -865,18 +932,8 @@ fun DoctorEvaluationScreen(
                                                     isSaving = false
                                                 }
                                             }
-                                        },
-                                        enabled = !isSaving && current.id != null,
-                                        shape = RoundedCornerShape(14.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = ButtonNavy),
-                                        modifier = Modifier.fillMaxWidth().height(52.dp)
-                                    ) {
-                                        if (isSaving) {
-                                            CircularProgressIndicator(color = Color.White, modifier = Modifier.size(20.dp))
-                                        } else {
-                                            Text("Değerlendirmeyi Kaydet", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                                         }
-                                    }
+                                    )
                                 }
                             }
                         }
@@ -1107,6 +1164,73 @@ fun DoctorEvaluationScreen(
                             ) {
                                 Text("Oturumu Kapat", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                             }
+
+                            if (deleteAccountError != null) {
+                                Text(
+                                    text = deleteAccountError!!,
+                                    color = ErrorColor,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
+
+                            OutlinedButton(
+                                onClick = {
+                                    deleteAccountError = null
+                                    showDeleteAccountDialog = true
+                                },
+                                enabled = !isDeletingAccount,
+                                shape = RoundedCornerShape(14.dp),
+                                border = BorderStroke(1.dp, ErrorColor.copy(alpha = 0.65f)),
+                                modifier = Modifier.fillMaxWidth().height(48.dp)
+                            ) {
+                                Text(
+                                    text = if (isDeletingAccount) "Hesap Siliniyor..." else "Hesabımı ve Tüm Verilerimi Kalıcı Sil",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = ErrorColor
+                                )
+                            }
+
+                            if (showDeleteAccountDialog) {
+                                AlertDialog(
+                                    onDismissRequest = { if (!isDeletingAccount) showDeleteAccountDialog = false },
+                                    title = { Text("Hesabı Kalıcı Olarak Sil") },
+                                    text = { Text("Bu işlem geri alınamaz. Supabase üzerindeki hesabınız, profiliniz ve ilişkili verileriniz kalıcı olarak silinecektir.") },
+                                    confirmButton = {
+                                        TextButton(
+                                            onClick = {
+                                                val uid = doctorId ?: return@TextButton
+                                                scope.launch {
+                                                    isDeletingAccount = true
+                                                    deleteAccountError = null
+                                                    try {
+                                                        LesionRepository.deleteUserAccountAndData(uid)
+                                                        showDeleteAccountDialog = false
+                                                        onLogout()
+                                                    } catch (e: Exception) {
+                                                        showDeleteAccountDialog = false
+                                                        deleteAccountError = "Hesap silinemedi: ${e.message}"
+                                                    } finally {
+                                                        isDeletingAccount = false
+                                                    }
+                                                }
+                                            },
+                                            enabled = !isDeletingAccount
+                                        ) {
+                                            Text("Kalıcı Sil", color = ErrorColor, fontWeight = FontWeight.Bold)
+                                        }
+                                    },
+                                    dismissButton = {
+                                        TextButton(
+                                            onClick = { showDeleteAccountDialog = false },
+                                            enabled = !isDeletingAccount
+                                        ) {
+                                            Text("Vazgeç")
+                                        }
+                                    }
+                                )
+                            }
                         }
                     }
                 }
@@ -1129,6 +1253,93 @@ private fun DoctorStatBox(
         ) {
             Text(text = value, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = accentColor)
             Text(text = label, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = OnSurfaceVariant)
+        }
+    }
+}
+
+
+@Composable
+private fun GradCamBlendCard(
+    originalUrl: String?,
+    gradcamUrl: String?,
+    opacity: Float,
+    onOpacityChange: (Float) -> Unit
+) {
+    var origBmp by remember(originalUrl) { mutableStateOf<ImageBitmap?>(null) }
+    var camBmp by remember(gradcamUrl) { mutableStateOf<ImageBitmap?>(null) }
+
+    LaunchedEffect(originalUrl, gradcamUrl) {
+        if (!originalUrl.isNullOrBlank()) {
+            try {
+                val bytes: ByteArray = imageHttpClient.get(originalUrl).body()
+                origBmp = bytes.toImageBitmap()
+            } catch (_: Exception) {}
+        }
+        if (!gradcamUrl.isNullOrBlank()) {
+            try {
+                val bytes: ByteArray = imageHttpClient.get(gradcamUrl).body()
+                camBmp = bytes.toImageBitmap()
+            } catch (_: Exception) {}
+        }
+    }
+
+    if (origBmp != null && camBmp != null) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .background(SurfaceContainerLow.copy(alpha = 0.65f))
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Grad-CAM Bindirme & Opaklık",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = PrimaryNavy
+                )
+                Text(
+                    text = "%${(opacity * 100).toInt()}",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = SecondaryAzure
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(170.dp)
+                    .clip(RoundedCornerShape(12.dp))
+            ) {
+                Image(
+                    bitmap = origBmp!!,
+                    contentDescription = "Orijinal",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+                Image(
+                    bitmap = camBmp!!,
+                    contentDescription = "Grad-CAM Bindirme",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer { alpha = opacity }
+                )
+            }
+            Slider(
+                value = opacity,
+                onValueChange = onOpacityChange,
+                valueRange = 0f..1f,
+                colors = SliderDefaults.colors(
+                    thumbColor = SecondaryAzure,
+                    activeTrackColor = SecondaryAzure
+                )
+            )
         }
     }
 }

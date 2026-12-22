@@ -19,6 +19,8 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -33,6 +35,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -469,11 +474,12 @@ fun CityPickerField(
     var showDialog by remember { mutableStateOf(false) }
     var search by remember { mutableStateOf("") }
 
+    val isDarkCity = LocalIsDarkTheme.current
     Surface(
         onClick = { showDialog = true },
-        color = SurfaceBg,
-        shape = RoundedCornerShape(10.dp),
-        border = BorderStroke(1.dp, BorderSubtle),
+        color = if (isDarkCity) Color.White.copy(alpha = 0.07f) else Color(0xFFF4F6FA),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, if (isDarkCity) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.05f)),
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
@@ -949,5 +955,349 @@ fun NavHospitalIcon(
         )
         drawLine(color = tint, start = Offset(w * 0.50f, h * 0.34f), end = Offset(w * 0.50f, h * 0.64f), strokeWidth = sw, cap = StrokeCap.Round)
         drawLine(color = tint, start = Offset(w * 0.35f, h * 0.49f), end = Offset(w * 0.65f, h * 0.49f), strokeWidth = sw, cap = StrokeCap.Round)
+    }
+}
+
+
+// ==========================================================================
+// Unified Split-Hero & Overlapping Bottom Sheet Design System
+// ==========================================================================
+
+@Composable
+fun DermaHeroSheetScaffold(
+    title: String,
+    subtitle: String,
+    badgeText: String = "19 Sınıf • v5 AI",
+    onBack: (() -> Unit)? = null,
+    trailingAction: @Composable (() -> Unit)? = null,
+    sheetContent: @Composable ColumnScope.() -> Unit
+) {
+    val isDark = LocalIsDarkTheme.current
+    val sheetBg = if (isDark) Color(0xFF0F172A) else Color.White
+    val heroColors = if (isDark) {
+        listOf(Color(0xFF05122A), Color(0xFF092A58), Color(0xFF0C4A6E))
+    } else {
+        listOf(Color(0xFF0254AA), Color(0xFF0284C7), Color(0xFF0EA5E9))
+    }
+
+    var sheetAppeared by remember { mutableStateOf(false) }
+    val infinite = rememberInfiniteTransition(label = "dermaHeroAnim")
+    val orbDrift by infinite.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 7000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "orbDrift"
+    )
+    val sheetOffsetY by animateFloatAsState(
+        targetValue = if (sheetAppeared) 0f else 72f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioLowBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "sheetOffsetY"
+    )
+    val sheetAlpha by animateFloatAsState(
+        targetValue = if (sheetAppeared) 1f else 0f,
+        animationSpec = tween(durationMillis = 460, easing = FastOutSlowInEasing),
+        label = "sheetAlpha"
+    )
+    LaunchedEffect(Unit) { sheetAppeared = true }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Brush.linearGradient(heroColors))
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawCircle(
+                color = Color.White.copy(alpha = if (isDark) 0.06f else 0.12f),
+                radius = size.width * 0.34f,
+                center = Offset(
+                    x = size.width * (0.86f + 0.05f * orbDrift),
+                    y = size.height * (0.08f + 0.03f * orbDrift)
+                )
+            )
+            drawCircle(
+                color = Color.White.copy(alpha = 0.15f),
+                radius = size.width * 0.24f,
+                center = Offset(
+                    x = size.width * (0.90f - 0.04f * orbDrift),
+                    y = size.height * (0.20f - 0.025f * orbDrift)
+                ),
+                style = Stroke(width = 3f)
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0xFF38BDF8).copy(alpha = 0.26f), Color.Transparent),
+                    center = Offset(size.width * 0.18f, size.height * (0.14f + 0.03f * orbDrift)),
+                    radius = size.width * 0.34f
+                ),
+                radius = size.width * 0.34f,
+                center = Offset(size.width * 0.18f, size.height * (0.14f + 0.03f * orbDrift))
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(220.dp)
+                .background(sheetBg)
+        )
+
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .imePadding()
+        ) {
+            val minViewportHeight = maxHeight
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = minViewportHeight)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                        .padding(top = 14.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        if (onBack != null) {
+                            Surface(
+                                onClick = onBack,
+                                shape = CircleShape,
+                                color = Color.White.copy(alpha = 0.18f),
+                                modifier = Modifier.size(38.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text("‹", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                }
+                            }
+                        }
+
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                            Text(
+                                text = "Dermaİz",
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = (-0.3).sp,
+                                color = Color.White
+                            )
+                            Text(
+                                text = badgeText,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Color.White.copy(alpha = 0.82f)
+                            )
+                        }
+
+                        if (trailingAction != null) {
+                            trailingAction()
+                        }
+                    }
+
+                    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text(
+                            text = title,
+                            fontSize = 24.sp,
+                            lineHeight = 30.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = (-0.4).sp,
+                            color = Color.White
+                        )
+                        Text(
+                            text = subtitle,
+                            fontSize = 13.sp,
+                            color = Color.White.copy(alpha = 0.85f)
+                        )
+                    }
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp),
+                    color = sheetBg,
+                    shadowElevation = 20.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = (minViewportHeight - 150.dp).coerceAtLeast(320.dp))
+                        .graphicsLayer {
+                            translationY = sheetOffsetY
+                            alpha = sheetAlpha
+                        }
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                            .padding(horizontal = 22.dp)
+                            .padding(top = 24.dp, bottom = 32.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        content = sheetContent
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun DermaGradientPillButton(
+    text: String,
+    isLoading: Boolean = false,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.965f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+        label = "pillBtnScale"
+    )
+
+    Surface(
+        onClick = { if (!isLoading && enabled) onClick() },
+        enabled = enabled && !isLoading,
+        interactionSource = interaction,
+        shape = RoundedCornerShape(27.dp),
+        color = Color.Transparent,
+        shadowElevation = if (enabled) 10.dp else 0.dp,
+        modifier = modifier
+            .fillMaxWidth()
+            .height(54.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+                alpha = if (enabled) 1f else 0.55f
+            }
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.linearGradient(
+                        listOf(Color(0xFF0EA5E9), Color(0xFF0270CC))
+                    )
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            if (isLoading) {
+                CircularProgressIndicator(color = Color.White, strokeWidth = 2.5.dp, modifier = Modifier.size(22.dp))
+            } else {
+                Text(text = text, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+            }
+        }
+    }
+}
+
+
+@Composable
+fun BeforeAfterComparisonSlider(
+    beforeBitmap: ImageBitmap?,
+    afterBitmap: ImageBitmap?,
+    beforeLabel: String = "Önceki",
+    afterLabel: String = "Güncel",
+    modifier: Modifier = Modifier
+) {
+    var split by remember { mutableStateOf(0.5f) }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(190.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(SurfaceContainerLow)
+        ) {
+            val totalWidth = maxWidth
+            if (afterBitmap != null) {
+                Image(
+                    bitmap = afterBitmap,
+                    contentDescription = afterLabel,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+            if (beforeBitmap != null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .width(totalWidth * split.coerceIn(0.05f, 0.95f))
+                        .clip(RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp))
+                ) {
+                    Image(
+                        bitmap = beforeBitmap,
+                        contentDescription = beforeLabel,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .requiredWidth(totalWidth)
+                            .fillMaxHeight()
+                    )
+                }
+            }
+            // Divider line
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .width(2.5.dp)
+                    .offset(x = totalWidth * split.coerceIn(0.05f, 0.95f) - 1.25.dp)
+                    .background(Color.White)
+            )
+            // Labels
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Surface(color = Color.Black.copy(alpha = 0.55f), shape = RoundedCornerShape(999.dp)) {
+                    Text(
+                        text = beforeLabel,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                    )
+                }
+                Surface(color = SecondaryAzure.copy(alpha = 0.88f), shape = RoundedCornerShape(999.dp)) {
+                    Text(
+                        text = afterLabel,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                    )
+                }
+            }
+        }
+        Slider(
+            value = split,
+            onValueChange = { split = it },
+            valueRange = 0.05f..0.95f,
+            colors = SliderDefaults.colors(
+                thumbColor = SecondaryAzure,
+                activeTrackColor = SecondaryAzure
+            )
+        )
+        Text(
+            text = "Farkı görmek için kaydırıcıyı sağa veya sola hareket ettirin",
+            fontSize = 11.sp,
+            color = OnSurfaceVariant
+        )
     }
 }

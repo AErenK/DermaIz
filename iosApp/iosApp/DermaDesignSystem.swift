@@ -549,3 +549,306 @@ enum DermaReminderScheduler {
         }
     }
 }
+
+
+// MARK: - Unified Split-Hero & Overlapping Bottom Sheet Design System
+
+struct DermaHeroSheetScaffold<SheetContent: View, TrailingAction: View>: View {
+    @Environment(\.colorScheme) private var colorScheme
+    let title: String
+    let subtitle: String
+    var badgeText: String = "19 Sınıf • v5 AI"
+    var onBack: (() -> Void)? = nil
+    @ViewBuilder var trailingAction: () -> TrailingAction
+    @ViewBuilder var sheetContent: () -> SheetContent
+
+    @State private var sheetAppeared = false
+    @State private var heroFloat = false
+    @State private var orbDrift = false
+
+    private var sheetBackground: Color {
+        colorScheme == .dark
+            ? Color(red: 15/255, green: 23/255, blue: 42/255)
+            : .white
+    }
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            // Animated Royal Blue / Navy Hero Background
+            ZStack {
+                LinearGradient(
+                    colors: colorScheme == .dark
+                        ? [
+                            Color(red: 5/255, green: 18/255, blue: 42/255),
+                            Color(red: 9/255, green: 42/255, blue: 88/255),
+                            Color(red: 12/255, green: 74/255, blue: 110/255)
+                        ]
+                        : [
+                            Color(red: 2/255, green: 84/255, blue: 170/255),
+                            Color(red: 2/255, green: 132/255, blue: 199/255),
+                            Color(red: 14/255, green: 165/255, blue: 233/255)
+                        ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+
+                Circle()
+                    .fill(Color.white.opacity(colorScheme == .dark ? 0.06 : 0.12))
+                    .frame(width: 240, height: 240)
+                    .offset(x: orbDrift ? 120 : 88, y: orbDrift ? -290 : -260)
+
+                Circle()
+                    .stroke(Color.white.opacity(0.14), lineWidth: 1.5)
+                    .frame(width: 170, height: 170)
+                    .offset(x: orbDrift ? 135 : 112, y: orbDrift ? -190 : -215)
+
+                Circle()
+                    .fill(Color(red: 56/255, green: 189/255, blue: 248/255).opacity(0.18))
+                    .frame(width: 160, height: 160)
+                    .blur(radius: 28)
+                    .offset(x: orbDrift ? -110 : -85, y: orbDrift ? -240 : -205)
+
+                VStack {
+                    Spacer()
+                    sheetBackground.frame(height: 220)
+                }
+            }
+            .ignoresSafeArea()
+
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 0) {
+                    // Top Hero Header
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack(spacing: 12) {
+                            if let onBack {
+                                Button(action: onBack) {
+                                    Image(systemName: "chevron.left")
+                                        .font(.system(size: 15, weight: .bold))
+                                        .foregroundStyle(.white)
+                                        .frame(width: 38, height: 38)
+                                        .background(Color.white.opacity(0.18), in: Circle())
+                                }
+                                .buttonStyle(DermaSpringButtonStyle())
+                            } else {
+                                Image("DermaIzLogo")
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(width: 44, height: 44)
+                                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                            .strokeBorder(Color.white.opacity(0.45), lineWidth: 1)
+                                    )
+                                    .shadow(color: .black.opacity(0.20), radius: 10, y: 5)
+                                    .offset(y: heroFloat ? -2.5 : 2.5)
+                            }
+
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("Dermaİz")
+                                    .font(.system(size: 20, weight: .bold))
+                                    .tracking(-0.3)
+                                    .foregroundStyle(.white)
+                                Text(badgeText)
+                                    .font(.caption2.weight(.medium))
+                                    .foregroundStyle(.white.opacity(0.82))
+                            }
+
+                            Spacer()
+
+                            trailingAction()
+                        }
+
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(title)
+                                .font(.system(size: 25, weight: .bold))
+                                .tracking(-0.4)
+                                .foregroundStyle(.white)
+                            Text(subtitle)
+                                .font(.subheadline)
+                                .foregroundStyle(.white.opacity(0.85))
+                        }
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 14)
+                    .padding(.bottom, 24)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                    // Overlapping Rounded Bottom Sheet
+                    VStack(spacing: 16) {
+                        sheetContent()
+                    }
+                    .padding(.horizontal, 22)
+                    .padding(.top, 24)
+                    .padding(.bottom, 36)
+                    .frame(maxWidth: .infinity)
+                    .background(
+                        sheetBackground,
+                        in: UnevenRoundedRectangle(
+                            topLeadingRadius: 34,
+                            bottomLeadingRadius: 0,
+                            bottomTrailingRadius: 0,
+                            topTrailingRadius: 34,
+                            style: .continuous
+                        )
+                    )
+                    .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.35 : 0.10), radius: 24, y: -6)
+                    .offset(y: sheetAppeared ? 0 : 42)
+                    .opacity(sheetAppeared ? 1 : 0)
+                }
+                .frame(minHeight: UIScreen.main.bounds.height - 60, alignment: .top)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .ignoresSafeArea(edges: .bottom)
+        }
+        .onAppear {
+            withAnimation(.spring(response: 0.58, dampingFraction: 0.84)) {
+                sheetAppeared = true
+            }
+            withAnimation(.easeInOut(duration: 3.4).repeatForever(autoreverses: true)) {
+                heroFloat = true
+            }
+            withAnimation(.easeInOut(duration: 7.0).repeatForever(autoreverses: true)) {
+                orbDrift = true
+            }
+        }
+    }
+}
+
+struct DermaGradientPillButton: View {
+    let title: String
+    var isLoading: Bool = false
+    var showArrow: Bool = true
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                if isLoading {
+                    ProgressView().tint(.white)
+                } else {
+                    Text(title)
+                        .font(.headline.weight(.semibold))
+                    if showArrow {
+                        Image(systemName: "arrow.right")
+                            .font(.subheadline.weight(.bold))
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 54)
+            .background(
+                LinearGradient(
+                    colors: [
+                        Color(red: 14/255, green: 165/255, blue: 233/255),
+                        Color(red: 2/255, green: 112/255, blue: 204/255)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                ),
+                in: RoundedRectangle(cornerRadius: 27, style: .continuous)
+            )
+            .shadow(color: Color(red: 2/255, green: 132/255, blue: 199/255).opacity(0.35), radius: 14, y: 7)
+            .foregroundStyle(.white)
+        }
+        .buttonStyle(DermaSpringButtonStyle())
+        .disabled(isLoading)
+    }
+}
+
+
+// MARK: - Before / After Interactive Comparison Slider
+
+struct DermaBeforeAfterSlider: View {
+    let beforeUrl: String
+    let afterUrl: String
+    var beforeLabel: String = "Önceki"
+    var afterLabel: String = "Güncel"
+
+    @State private var splitRatio: CGFloat = 0.5
+
+    var body: some View {
+        VStack(spacing: 8) {
+            GeometryReader { geo in
+                let width = geo.size.width
+                let splitX = max(0, min(width, width * splitRatio))
+
+                ZStack(alignment: .leading) {
+                    // After (base layer)
+                    AsyncImage(url: URL(string: afterUrl)) { phase in
+                        if let img = phase.image {
+                            img.resizable().scaledToFill()
+                        } else {
+                            Color.gray.opacity(0.14)
+                        }
+                    }
+                    .frame(width: width, height: geo.size.height)
+                    .clipped()
+
+                    // Before (clipped left layer)
+                    AsyncImage(url: URL(string: beforeUrl)) { phase in
+                        if let img = phase.image {
+                            img.resizable().scaledToFill()
+                        } else {
+                            Color.gray.opacity(0.22)
+                        }
+                    }
+                    .frame(width: width, height: geo.size.height)
+                    .clipped()
+                    .mask(alignment: .leading) {
+                        Rectangle().frame(width: splitX, height: geo.size.height)
+                    }
+
+                    // Divider line + draggable handle
+                    Rectangle()
+                        .fill(Color.white)
+                        .frame(width: 2.5, height: geo.size.height)
+                        .shadow(color: .black.opacity(0.35), radius: 3)
+                        .offset(x: splitX - 1.25)
+
+                    Circle()
+                        .fill(Color.white)
+                        .frame(width: 32, height: 32)
+                        .shadow(color: .black.opacity(0.28), radius: 5, y: 2)
+                        .overlay(
+                            Image(systemName: "arrow.left.and.right")
+                                .font(.system(size: 12, weight: .bold))
+                                .foregroundStyle(DermaColors.secondaryAzure)
+                        )
+                        .offset(x: splitX - 16)
+
+                    // Labels
+                    HStack {
+                        Text(beforeLabel)
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Color.black.opacity(0.55), in: Capsule())
+                        Spacer()
+                        Text(afterLabel)
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(DermaColors.secondaryAzure.opacity(0.85), in: Capsule())
+                    }
+                    .padding(10)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { value in
+                            splitRatio = max(0.05, min(0.95, value.location.x / max(width, 1)))
+                        }
+                )
+            }
+            .frame(height: 200)
+
+            Text("Farkı görmek için çizgiyi sağa veya sola kaydırın")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+    }
+}

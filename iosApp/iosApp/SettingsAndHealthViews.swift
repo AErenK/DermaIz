@@ -1,4 +1,5 @@
 import SwiftUI
+import LocalAuthentication
 import Shared
 
 struct DermaSettingsView: View {
@@ -8,6 +9,11 @@ struct DermaSettingsView: View {
     @State private var serverCheckStatus: String?
     @State private var isCheckingServer = false
     @State private var cacheClearedMessage: String?
+    @State private var showDeleteConfirm = false
+    @State private var deleteStatusMessage: String?
+    @State private var isDeletingAccount = false
+    @AppStorage("derma_biometric_lock_enabled") private var biometricLockEnabled = false
+    @State private var biometricMessage: String?
 
     var body: some View {
         Form {
@@ -21,6 +27,38 @@ struct DermaSettingsView: View {
 
                 Toggle(isOn: $appState.settings.hapticsEnabled) {
                     Label("Dokunsal Geri Bildirim (Haptics)", systemImage: "iphone.radiowaves.left.and.right")
+                }
+
+                Toggle(isOn: Binding(
+                    get: { biometricLockEnabled },
+                    set: { newValue in
+                        if newValue {
+                            let ctx = LAContext()
+                            var err: NSError?
+                            if ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &err) {
+                                ctx.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: "Dermaİz biyometrik kilidini etkinleştirmek için doğrulayın") { ok, _ in
+                                    DispatchQueue.main.async {
+                                        biometricLockEnabled = ok
+                                        biometricMessage = ok ? "Face ID / Touch ID kilidi etkinleştirildi." : "Doğrulama iptal edildi."
+                                    }
+                                }
+                            } else {
+                                biometricLockEnabled = false
+                                biometricMessage = "Bu cihazda biyometrik doğrulama kullanılamıyor."
+                            }
+                        } else {
+                            biometricLockEnabled = false
+                            biometricMessage = "Biyometrik kilit kapatıldı."
+                        }
+                    }
+                )) {
+                    Label("Biyometrik Kilit (Face ID / Touch ID)", systemImage: "faceid")
+                }
+
+                if let biometricMessage {
+                    Text(biometricMessage)
+                        .font(.caption)
+                        .foregroundStyle(DermaColors.secondaryAzure)
                 }
             } header: {
                 Text("Görünüm & Deneyim")
@@ -96,6 +134,23 @@ struct DermaSettingsView: View {
                         .font(.caption)
                         .foregroundStyle(DermaColors.success)
                 }
+
+                Button(role: .destructive) {
+                    showDeleteConfirm = true
+                } label: {
+                    HStack {
+                        Label("Hesabımı ve Tüm Verilerimi Kalıcı Sil", systemImage: "person.crop.circle.badge.xmark")
+                        Spacer()
+                        if isDeletingAccount { ProgressView() }
+                    }
+                }
+                .disabled(isDeletingAccount)
+
+                if let deleteStatusMessage {
+                    Text(deleteStatusMessage)
+                        .font(.caption)
+                        .foregroundStyle(DermaColors.warning)
+                }
             }
 
             Section("Uygulama Hakkında") {
@@ -114,6 +169,28 @@ struct DermaSettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showPrivacySheet) {
             PrivacyNoticeSheet()
+        }
+        .confirmationDialog(
+            "Hesabı Kalıcı Olarak Sil",
+            isPresented: $showDeleteConfirm,
+            titleVisibility: .visible
+        ) {
+            Button("Hesabımı ve Tüm Verilerimi Sil", role: .destructive) {
+                isDeletingAccount = true
+                deleteStatusMessage = nil
+                appState.deleteAccountAndData { err in
+                    isDeletingAccount = false
+                    if let err {
+                        deleteStatusMessage = err
+                        if appState.settings.hapticsEnabled { DermaHaptics.error() }
+                    } else {
+                        if appState.settings.hapticsEnabled { DermaHaptics.success() }
+                    }
+                }
+            }
+            Button("Vazgeç", role: .cancel) {}
+        } message: {
+            Text("Bu işlem geri alınamaz. Supabase üzerindeki hesabınız, lezyon fotoğraflarınız, analiz kayıtlarınız ve cihazdaki sağlık profiliniz kalıcı olarak silinir.")
         }
     }
 
