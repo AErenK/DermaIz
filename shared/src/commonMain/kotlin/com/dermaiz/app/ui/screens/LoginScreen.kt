@@ -216,7 +216,7 @@ fun LoginScreen(
                                     .background(SecondaryAzure)
                             )
                             Text(
-                                text = "13 Sınıf • Hibrit Ensemble AI",
+                                text = "19 Sınıf • Hibrit v5 AI",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 letterSpacing = 0.3.sp,

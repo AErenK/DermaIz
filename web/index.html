@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dermaİz — Yapay Zekâ Destekli Cilt Lezyonu Ön Değerlendirme</title>
-  <meta name="description" content="EfficientNet-B2 Hibrit v3, Grad-CAM açıklanabilirlik ve klinik anamnez birleşimiyle 13 sınıflı teletriyaj platformu." />
+  <meta name="description" content="EfficientNet-B2 Hibrit v3, Grad-CAM açıklanabilirlik ve klinik anamnez birleşimiyle 19 sınıflı teletriyaj platformu." />
   <link rel="icon" type="image/png" href="assets/app-icon.png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -16,7 +16,7 @@
         <a href="#arayuz">Arayüz</a>
         <a href="#hikaye">Nasıl Çalışır</a>
         <a href="#dogrulama">Doğrulama</a>
-        <a href="#siniflar">13 Sınıf</a>
+        <a href="#siniflar">19 Sınıf</a>
       </nav>
       <a href="https://github.com/AErenK/dermaiz-ai-backend" target="_blank" rel="noopener" class="nav-cta">GitHub</a>
     </div>
@@ -27,7 +27,7 @@
     <section class="hero">
       <div class="hero-glow"></div>
       <div class="container">
-        <p class="eyebrow reveal">Hibrit v3 • 13 Klinik Sınıf</p>
+        <p class="eyebrow reveal">Hibrit v5 • 19 Klinik Sınıf</p>
         <h1 class="reveal delay-1">Cilt ön değerlendirmesinde <span class="grad-ink">yeni netlik.</span></h1>
         <p class="hero-sub reveal delay-2">
           Görüntü kalitesi denetimi, kalibre edilmiş EfficientNet-B2 çıkarımı ve klinik anamnezi tek akışta buluşturan teletriyaj sistemi.
@@ -114,7 +114,7 @@
               <div class="ui-screen ui-auth">
                 <div class="ui-logo-wrap">
                   <img src="assets/app-icon.png" alt="Dermaİz" class="ui-app-icon" />
-                  <span class="ui-chip">13 Sınıf • Hibrit Ensemble AI</span>
+                  <span class="ui-chip">19 Sınıf • Hibrit v5 AI</span>
                   <h4>Dermaİz</h4>
                   <p class="ui-sub">Klinik Teletriyaj &amp; Ön Değerlendirme</p>
                 </div>
@@ -330,12 +330,19 @@
                   <td>%81.76</td>
                   <td>0.7219</td>
                 </tr>
-                <tr class="row-best">
+                <tr>
                   <td>Hibrit v3</td>
                   <td>EfficientNet-B2</td>
                   <td>13</td>
                   <td>%84.71</td>
                   <td>0.8253</td>
+                </tr>
+                <tr class="row-best">
+                  <td>Hibrit v5</td>
+                  <td>ConvNeXt-Tiny</td>
+                  <td>19</td>
+                  <td>%83.68</td>
+                  <td>0.7868</td>
                 </tr>
               </tbody>
             </table>
@@ -358,7 +365,7 @@
     <section class="section-dark" id="siniflar">
       <div class="container">
         <div class="reveal">
-          <h2 class="section-title">13 klinik sınıfı keşfedin.</h2>
+          <h2 class="section-title">19 klinik sınıfı keşfedin.</h2>
           <p class="section-lead">Yüksek riskli lezyonlardan yaygın dermatolojik bulgulara kadar her sınıfın test F1 başarımını inceleyin.</p>
         </div>
 

@@ -50,7 +50,7 @@ struct DermaSettingsView: View {
             }
 
             Section("Yapay Zekâ & Sunucu Altyapısı") {
-                LabeledContent("Aktif Omurga", value: "EfficientNet-B2 (260×260 • 13 Sınıf)")
+                LabeledContent("Aktif Omurga", value: "ConvNeXt-Tiny (288×288 • Hibrit v5 • 19 Sınıf)")
                 LabeledContent("Kalibrasyon", value: "Temp. Scaling (T=1.5) + TTA")
                 LabeledContent("Açıklanabilirlik", value: "Grad-CAM Isı Haritası")
                 LabeledContent("Kalite Filtresi", value: "OpenCV Bulanıklık & Işık")

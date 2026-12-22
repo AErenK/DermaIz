@@ -94,4 +94,47 @@ class TriageEngineTest {
         assertEquals("Düşük", result.imageOnlyPriority)
         assertEquals("Orta", result.combinedPriority)
     }
+
+    @Test
+    fun sccPredictionIsHighPriority() {
+        val result = TriageEngine.evaluate(
+            aiPrediction = "scc",
+            aiConfidence = 0.71,
+            isQualityOk = true,
+            duration = "2 ay",
+            hasBleeding = false,
+            changes = "Belirgin değişim yok"
+        )
+        assertEquals("Yüksek", result.imageOnlyPriority)
+        assertEquals("Yüksek", result.combinedPriority)
+    }
+
+    @Test
+    fun bullousPredictionStartsAtModeratePriority() {
+        val result = TriageEngine.evaluate(
+            aiPrediction = "bullous",
+            aiConfidence = 0.76,
+            isQualityOk = true,
+            duration = "5 gün",
+            hasBleeding = false,
+            changes = "Belirgin değişim yok"
+        )
+        assertEquals("Orta", result.imageOnlyPriority)
+        assertEquals("Orta", result.combinedPriority)
+    }
+
+    @Test
+    fun vitiligoStableRemainsLowPriority() {
+        val result = TriageEngine.evaluate(
+            aiPrediction = "vitiligo",
+            aiConfidence = 0.84,
+            isQualityOk = true,
+            duration = "6 ay",
+            hasBleeding = false,
+            hasItching = false,
+            changes = "Belirgin değişim yok"
+        )
+        assertEquals("Düşük", result.imageOnlyPriority)
+        assertEquals("Düşük", result.combinedPriority)
+    }
 }

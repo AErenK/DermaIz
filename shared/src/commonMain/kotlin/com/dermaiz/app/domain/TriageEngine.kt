@@ -11,8 +11,8 @@ data class TriageResult(
 )
 
 object TriageEngine {
-    private val highRiskClasses = setOf("mel", "melanoma", "bcc", "akiec")
-    private val moderateRiskClasses = setOf("bkl", "df", "vasc")
+    private val highRiskClasses = setOf("mel", "melanoma", "bcc", "scc", "akiec")
+    private val moderateRiskClasses = setOf("bkl", "df", "vasc", "bullous", "drug_eruption")
 
     /**
      * 1. Yaklaşım (yalnızca görüntü) ve 2. Yaklaşım (görüntü + belirti + klinik öykü)

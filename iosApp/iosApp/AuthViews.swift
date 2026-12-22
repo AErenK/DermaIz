@@ -82,7 +82,7 @@ struct LoginView: View {
                                 Circle()
                                     .fill(Color(red: 56/255, green: 189/255, blue: 248/255))
                                     .frame(width: 6, height: 6)
-                                Text("13 Sınıf • Hibrit Ensemble AI")
+                                Text("19 Sınıf • Hibrit v5 AI")
                                     .font(.caption2.weight(.semibold))
                                     .tracking(0.4)
                                     .foregroundStyle(DermaColors.secondaryAzure)

@@ -126,7 +126,7 @@ struct PatientTabView: View {
                                     Text("Akademik AI Modeli")
                                         .font(.caption.weight(.bold))
                                         .foregroundStyle(DermaColors.primaryNavy)
-                                    Text("EfficientNet-B2 (Hibrit v3 • 13 Sınıf) • %81.85 Test Doğruluğu")
+                                    Text("ConvNeXt-Tiny (Hibrit v5 • 19 Sınıf) • %83.68 Test Doğruluğu")
                                         .font(.caption2)
                                         .foregroundStyle(.secondary)
                                 }

@@ -637,6 +637,36 @@ fun patientFriendlyClassInfo(code: String?): PatientClassExplanation {
             plainExplanation = "Gönderdiğiniz görüntüde belirgin bir tümöral veya iltihaplı cilt lezyonu bulgusu ön plana çıkmamıştır.",
             whatToWatchFor = "Fotoğraf uzak/bulanık ise lezyonu daha yakından çekebilir veya şikâyetiniz sürüyorsa hekim görüşü alabilirsiniz."
         )
+        "scc" -> PatientClassExplanation(
+            title = "Öncelikli İnceleme Gerektiren Şüpheli Lezyon",
+            plainExplanation = "Görüntü, güneşe maruz kalan bölgelerde görülebilen ve uzman hekim tarafından gecikmeden değerlendirilmesi gereken skuamöz hücreli karsinom benzeri bir oluşuma işaret edebilir.",
+            whatToWatchFor = "Kesin tanı yalnızca doktor muayenesi ile konur; özellikle büyüme, sertleşme veya kanama varsa öncelikli olarak Dermatoloji polikliniğine başvurun."
+        )
+        "rosacea" -> PatientClassExplanation(
+            title = "Rozasea (Gül Hastalığı) Benzeri Kızarıklık",
+            plainExplanation = "Görüntü, genellikle yüz bölgesinde kızarıklık, kılcal damar belirginliği veya hassasiyetle seyreden rozasea benzeri bir tabloya benzemektedir.",
+            whatToWatchFor = "Güneş, sıcak içecekler ve baharatlı gıdalar tetikleyebilir; uygun bakım ve tedavi için dermatoloji görüşü alabilirsiniz."
+        )
+        "bullous" -> PatientClassExplanation(
+            title = "Su Toplamalı (Büllöz) Cilt Bulgusu",
+            plainExplanation = "Görüntü, içi sıvı dolu kabarcıklar veya soyulma ile seyredebilen büllöz bir cilt reaksiyonuna benzemektedir.",
+            whatToWatchFor = "Kabarcıkları patlatmayın; yaygınlaşma, ateş, ağrı veya ağız içi tutulum varsa vakit kaybetmeden hekime başvurun."
+        )
+        "drug_eruption" -> PatientClassExplanation(
+            title = "İlaç Reaksiyonu Benzeri Döküntü",
+            plainExplanation = "Görüntü, yakın zamanda başlanan bir ilaç sonrası ortaya çıkabilen yaygın kızarıklık veya döküntüye benzemektedir.",
+            whatToWatchFor = "Doktorunuza danışmadan hayati ilaçları kesmeyin; ancak nefes darlığı, yüz şişmesi veya hızla yayılma varsa acil değerlendirme gerekir."
+        )
+        "bites" -> PatientClassExplanation(
+            title = "Böcek Isırığı / Paraziter Tahriş Benzeri Bulgu",
+            plainExplanation = "Görüntü, böcek ısırığı veya yüzeysel paraziter hassasiyet sonrası gelişen kızarık/kabartılı cilt tepkisine benzemektedir.",
+            whatToWatchFor = "Kaşımaktan kaçının; şiddetli şişlik, yayılan kızarıklık, ateş veya iltihap olursa hekim muayenesi önerilir."
+        )
+        "vitiligo" -> PatientClassExplanation(
+            title = "Renk Açılması / Pigment Kaybı (Vitiligo Benzeri)",
+            plainExplanation = "Görüntü, ciltte renk hücrelerinin azalmasına bağlı açık renkli leke görünümüne (vitiligo benzeri) işaret etmektedir.",
+            whatToWatchFor = "Genellikle bulaşıcı değildir; güneş koruması önemlidir. Yayılma veya doğrulama için dermatoloji kontrolü önerilir."
+        )
         else -> PatientClassExplanation(
             title = "Belirtilerinize Göre Ön Değerlendirme",
             plainExplanation = "Yapay zekâ görüntü analizi bu kayıt için eklenemediğinden ön değerlendirme yalnızca bildirdiğiniz şikâyet ve risk faktörlerine göre yapılmıştır.",
@@ -660,6 +690,12 @@ fun lesionClassDisplayName(code: String?): String {
         "psoriasis" -> "Psoriasis / Sedef (psoriasis)"
         "warts" -> "Verruka / Siğil (warts)"
         "normal" -> "Normal Cilt Görünümü (normal)"
+        "scc" -> "Skuamöz Hücreli Karsinom Şüphesi (scc)"
+        "rosacea" -> "Rozasea / Gül Hastalığı (rosacea)"
+        "bullous" -> "Büllöz Cilt Lezyonu (bullous)"
+        "drug_eruption" -> "İlaç Erüpsiyonu (drug_eruption)"
+        "bites" -> "Böcek Isırığı / Paraziter (bites)"
+        "vitiligo" -> "Vitiligo (vitiligo)"
         else -> code ?: "Belirsiz"
     }
 }
@@ -679,6 +715,12 @@ fun lesionClinicalSummary(code: String?): String {
         "psoriasis" -> "Keskin sınırlı eritemli skuamlı plaklar ile seyreden kronik inflamatuar dermatoz şüphesi."
         "warts" -> "HPV ilişkili benign epidermal proliferasyon (verruka). Yayılım ve travmaya karşı klinik değerlendirme önerilir."
         "normal" -> "Belirgin patolojik cilt lezyonu izlenmeyen sağlıklı/normal cilt görünümü. Şikâyet devam ederse yakın plan çekim önerilir."
+        "scc" -> "Güneş hasarı zemininde gelişebilen invaziv/prekanseröz epitelyal malignite şüphesi. Öncelikli dermatoloji muayenesi önerilir."
+        "rosacea" -> "Yüz merkezli eritem, telenjiektazi ve papülopüstüler inflamasyonla seyreden kronik rozasea tablosu şüphesi."
+        "bullous" -> "İntraepidermal veya subepidermal bül oluşumuyla karakterize dermatoz şüphesi. Yaygın tutulumda erken klinik değerlendirme gerekir."
+        "drug_eruption" -> "Sistemik ilaç maruziyeti sonrası gelişen kutanöz advers ilaç reaksiyonu şüphesi. Mukozal/sistemik bulgu varlığında acil değerlendirme gerekir."
+        "bites" -> "Artropod ısırığı veya paraziter reaksiyonla uyumlu akut eritematöz/papüler cilt bulgusu şüphesi."
+        "vitiligo" -> "Melanosit kaybına bağlı iyi sınırlı depigmente maküllerle seyreden vitiligo şüphesi."
         else -> "Kesin tanı klinik ve dermoskopik hekim muayenesi ile konur."
     }
 }
