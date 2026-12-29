@@ -32,7 +32,7 @@ fun App() {
 
         NavHost(navController = navController, startDestination = "login") {
 
-            // 1. Giriş Sayfası
+
             composable("login") {
                 LoginScreen(
                     onNavigateToPatient = {
@@ -56,7 +56,7 @@ fun App() {
                 )
             }
 
-            // 1.5 Google Girişi Sonrası Profil Tamamlama
+
             composable("complete_profile") {
                 CompleteProfileScreen(
                     onNavigateToPatient = {
@@ -77,7 +77,7 @@ fun App() {
                 )
             }
 
-            // 2. Kayıt Ol Sayfası
+
             composable("register") {
                 RegisterScreen(
                     onNavigateBackToLogin = {
@@ -86,7 +86,7 @@ fun App() {
                 )
             }
 
-            // 3. Hasta Ana Ekranı
+
             composable("patient_home") {
                 PatientHomeScreen(
                     onNavigateToAnalysis = { chosenDoctor ->
@@ -102,7 +102,7 @@ fun App() {
                 )
             }
 
-            // 4. Fotoğraf Seçim Ekranı
+
             composable("image_selection") {
                 ImageSelectionScreen(
                     onBack = { navController.popBackStack() },
@@ -114,7 +114,7 @@ fun App() {
                 )
             }
 
-            // 5. Belirti Formu -> FastAPI Analizi + Grad-CAM + Triyaj + Storage + Veritabanı
+
             composable("symptom_form") {
                 SymptomFormScreen(
                     preselectedDoctor = preselectedDoctor,
@@ -211,7 +211,7 @@ fun App() {
                 )
             }
 
-            // 6. MHRS / Neyim Var? Yönlendirme Prototipi
+
             composable("referral_prototype") {
                 val result = lastTriageResult ?: TriageEngine.evaluate(
                     aiPrediction = null,
@@ -230,7 +230,7 @@ fun App() {
                 )
             }
 
-            // 7. Doktor Değerlendirme Paneli
+
             composable("doctor_evaluation") {
                 DoctorEvaluationScreen(
                     onLogout = {

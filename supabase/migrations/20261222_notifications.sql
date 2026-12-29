@@ -1,10 +1,9 @@
--- Dermaİz Uygulama İçi Bildirim Merkezi Tablosu
 create table if not exists public.notifications (
     id uuid primary key default gen_random_uuid(),
     user_id uuid not null references auth.users(id) on delete cascade,
     title text not null,
     body text not null,
-    type text not null default 'info', -- 'reviewed', 'new_case', 'reminder', 'info'
+    type text not null default 'info', 
     record_id uuid null,
     is_read boolean not null default false,
     created_at timestamptz not null default now()

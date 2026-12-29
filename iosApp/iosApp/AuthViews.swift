@@ -37,15 +37,15 @@ struct LoginView: View {
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 0) {
-                        // Top Brand Hero
+
                         heroSection
                             .padding(.horizontal, 24)
                             .padding(.top, 18)
                             .padding(.bottom, 30)
 
-                        // Overlapping Modern Bottom Sheet
+
                         VStack(spacing: 18) {
-                            // Centered Title & Register Link
+
                             VStack(spacing: 6) {
                                 Text("Giriş Yap")
                                     .font(.system(size: 28, weight: .bold))
@@ -66,7 +66,7 @@ struct LoginView: View {
                             }
                             .padding(.top, 6)
 
-                            // Animated Pill Role Switcher
+
                             HStack(spacing: 4) {
                                 roleTabButton(id: "patient", title: "Hasta Girişi", icon: "person.fill")
                                 roleTabButton(id: "doctor", title: "Hekim Girişi", icon: "stethoscope")
@@ -79,9 +79,9 @@ struct LoginView: View {
                                 in: Capsule()
                             )
 
-                            // Input Fields
+
                             VStack(spacing: 13) {
-                                // Email Field
+
                                 HStack(spacing: 11) {
                                     Image(systemName: "envelope")
                                         .font(.system(size: 15, weight: .medium))
@@ -115,7 +115,7 @@ struct LoginView: View {
                                 )
                                 .animation(.easeOut(duration: 0.2), value: focusedField == .email)
 
-                                // Password Field
+
                                 HStack(spacing: 11) {
                                     Image(systemName: "lock")
                                         .font(.system(size: 15, weight: .medium))
@@ -202,7 +202,7 @@ struct LoginView: View {
                             }
                             .padding(.top, -4)
 
-                            // Primary Gradient Button
+
                             Button {
                                 focusedField = nil
                                 signIn()
@@ -237,7 +237,7 @@ struct LoginView: View {
                             .disabled(isLoading)
                             .padding(.top, 2)
 
-                            // Divider
+
                             HStack(spacing: 12) {
                                 Rectangle()
                                     .fill(colorScheme == .dark ? Color.white.opacity(0.10) : Color.black.opacity(0.08))
@@ -250,7 +250,7 @@ struct LoginView: View {
                                     .frame(height: 1)
                             }
 
-                            // Google Sign In Button
+
                             Button {
                                 focusedField = nil
                                 errorMessage = nil
@@ -283,7 +283,7 @@ struct LoginView: View {
                             .buttonStyle(DermaSpringButtonStyle())
                             .disabled(isLoading)
 
-                            // Minimal Clinical Trust Footer
+
                             HStack(spacing: 6) {
                                 Image(systemName: "checkmark.shield.fill")
                                     .font(.caption2)
@@ -412,7 +412,7 @@ struct LoginView: View {
                 endPoint: .bottomTrailing
             )
 
-            // Animated decorative circles & glow orbs
+
             Circle()
                 .fill(Color.white.opacity(colorScheme == .dark ? 0.06 : 0.12))
                 .frame(width: 240, height: 240)
@@ -429,7 +429,7 @@ struct LoginView: View {
                 .blur(radius: 28)
                 .offset(x: orbDrift ? -110 : -85, y: orbDrift ? -240 : -205)
 
-            // Solid lower fill behind sheet so bounce scroll never shows mismatch
+
             VStack {
                 Spacer()
                 sheetBackground
@@ -440,7 +440,7 @@ struct LoginView: View {
 
     private var heroSection: some View {
         VStack(alignment: .leading, spacing: 18) {
-            // Top bar: Brand + AI Badge
+
             HStack(spacing: 12) {
                 Image("DermaIzLogo")
                     .resizable()
@@ -480,7 +480,7 @@ struct LoginView: View {
                 .overlay(Capsule().strokeBorder(Color.white.opacity(0.28), lineWidth: 0.75))
             }
 
-            // Dynamic Role-based Headline
+
             VStack(alignment: .leading, spacing: 8) {
                 Text(selectedRole == "patient"
                      ? "Cilt sağlığınız için\nakıllı ön değerlendirme."
@@ -643,7 +643,7 @@ struct RegisterView: View {
                 onBack: { dismiss() },
                 trailingAction: { EmptyView() }
             ) {
-                // Header link back to login
+
                 HStack(spacing: 4) {
                     Text("Zaten hesabınız var mı?")
                         .font(.subheadline)
@@ -656,7 +656,7 @@ struct RegisterView: View {
                     .foregroundStyle(DermaColors.secondaryAzure)
                 }
 
-                // Pill Role Switcher
+
                 HStack(spacing: 4) {
                     registerRoleTab(id: "patient", title: "Hasta Kaydı", icon: "person.fill")
                     registerRoleTab(id: "doctor", title: "Hekim Kaydı", icon: "stethoscope")
@@ -669,7 +669,7 @@ struct RegisterView: View {
                     in: Capsule()
                 )
 
-                // Section 1: Personal / Doctor Info
+
                 VStack(alignment: .leading, spacing: 12) {
                     Text(selectedRole == "patient" ? "1. Kişisel Bilgiler" : "1. Hekim & Kurum Bilgileri")
                         .font(.subheadline.weight(.bold))
@@ -744,7 +744,7 @@ struct RegisterView: View {
                     }
                 }
 
-                // Section 2: Security
+
                 VStack(alignment: .leading, spacing: 12) {
                     Text("2. Hesap Güvenliği")
                         .font(.subheadline.weight(.bold))

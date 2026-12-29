@@ -150,7 +150,7 @@ fun ImageSelectionScreen(
                 Text("Farklı Fotoğraf Seç / Tekrar Çek", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             }
         } else {
-            // Çekim Kalitesi Rehberi
+
             GlassCard(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.padding(18.dp),

@@ -310,7 +310,7 @@ fun PatientHomeScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 when (selectedTab) {
-                    // TAB 0: ANA SAYFA
+
                     0 -> {
                         Surface(
                             color = Color.Transparent,
@@ -430,7 +430,7 @@ fun PatientHomeScreen(
                         }
                     }
 
-                    // TAB 1: HASTANE & HEKİMLER (ŞEHİR ÖNCELİKLİ)
+
                     1 -> {
                         GlassCard(modifier = Modifier.fillMaxWidth()) {
                             Column(
@@ -594,7 +594,7 @@ fun PatientHomeScreen(
                         }
                     }
 
-                    // TAB 2: ANALİZLERİM
+
                     2 -> {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -669,7 +669,7 @@ fun PatientHomeScreen(
                         }
                     }
 
-                    // TAB 3: PROFİL & KONUM AYARI
+
                     3 -> {
                         GlassCard(modifier = Modifier.fillMaxWidth()) {
                             Row(
@@ -762,7 +762,7 @@ fun PatientHomeScreen(
                             }
                         }
 
-                        // Dermatolojik & Sağlık Özgeçmişi
+
                         var skinType by remember {
                             mutableStateOf(
                                 try { currentUser?.userMetadata?.get("skin_type")?.jsonPrimitive?.content.orEmpty().ifBlank { "Tip III (Orta / Buğday)" } }
@@ -995,7 +995,7 @@ fun PatientHomeScreen(
                             }
                         }
 
-                        // Görünüm & Detaylı Ayarlar
+
                         val themeModeState = LocalDermaThemeMode.current
                         var serverStatus by remember { mutableStateOf<String?>(null) }
                         var isCheckingServer by remember { mutableStateOf(false) }

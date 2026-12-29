@@ -65,14 +65,14 @@ struct PatientTabView: View {
                     .buttonStyle(DermaSpringButtonStyle())
                 }
             ) {
-                // Quick Stats Row
+
                 HStack(spacing: 10) {
                     miniStat("Toplam", "\(records.count)", DermaColors.primaryNavy)
                     miniStat("Bekleyen", "\(records.filter { $0.status != "reviewed" }.count)", DermaColors.warning)
                     miniStat("İncelenen", "\(records.filter { $0.status == "reviewed" }.count)", DermaColors.success)
                 }
 
-                // Primary Action Card
+
                 GlassCard(cornerRadius: 22) {
                     VStack(alignment: .leading, spacing: 14) {
                         HStack(spacing: 12) {
@@ -102,7 +102,7 @@ struct PatientTabView: View {
                     }
                 }
 
-                // Prototype Info
+
                 GlassCard(cornerRadius: 18) {
                     HStack(alignment: .top, spacing: 12) {
                         Image(systemName: "info.circle.fill")
@@ -119,7 +119,7 @@ struct PatientTabView: View {
                     }
                 }
 
-                // ABCDE Guide
+
                 GlassCard(cornerRadius: 18) {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("ABCDE Kontrol Rehberi")
@@ -133,7 +133,7 @@ struct PatientTabView: View {
                     }
                 }
 
-                // Academic Model Card
+
                 GlassCard(cornerRadius: 18) {
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
@@ -481,7 +481,6 @@ struct PatientTabView: View {
     }
 }
 
-// MARK: - Analiz Akışı (Fotoğraf -> Form -> Sonuç)
 
 struct AnalysisFlowSheet: View {
     let doctors: [IosDoctorItem]

@@ -100,7 +100,7 @@ fun LoginScreen(
 
     val sessionStatus by Supabase.client.auth.sessionStatus.collectAsState()
 
-    // Ambient Hero Animations
+
     val infinite = rememberInfiniteTransition(label = "loginHeroAnim")
     val orbDrift by infinite.animateFloat(
         initialValue = 0f,
@@ -186,7 +186,7 @@ fun LoginScreen(
                 })
             }
     ) {
-        // Animated Decorative Hero Orbs & Rings
+
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawCircle(
                 color = Color.White.copy(alpha = if (isDark) 0.06f else 0.12f),
@@ -216,7 +216,7 @@ fun LoginScreen(
             )
         }
 
-        // Solid bottom fill matching sheet so overscroll never flashes blue
+
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -240,7 +240,7 @@ fun LoginScreen(
                     .heightIn(min = minViewportHeight),
                 verticalArrangement = Arrangement.Bottom
             ) {
-                // Top Brand Hero
+
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -248,7 +248,7 @@ fun LoginScreen(
                         .padding(top = 20.dp, bottom = 28.dp),
                     verticalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
-                    // Brand Row + AI Pill
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -315,7 +315,7 @@ fun LoginScreen(
                         }
                     }
 
-                    // Dynamic Role-based Headline
+
                     AnimatedContent(
                         targetState = selectedRole,
                         transitionSpec = {
@@ -350,7 +350,7 @@ fun LoginScreen(
                     }
                 }
 
-                // Overlapping Modern Bottom Sheet
+
                 Surface(
                     shape = RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp),
                     color = sheetBg,
@@ -371,7 +371,7 @@ fun LoginScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        // Centered Title & Register Link
+
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -405,7 +405,7 @@ fun LoginScreen(
                             }
                         }
 
-                        // Animated Pill Role Switcher with Icons
+
                         BoxWithConstraints(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -496,7 +496,7 @@ fun LoginScreen(
                             }
                         }
 
-                        // Input Fields
+
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             OutlinedTextField(
                                 value = identifier,
@@ -600,7 +600,7 @@ fun LoginScreen(
                             }
                         }
 
-                                                // Primary Pill Gradient Sign-In Button with Spring Scale
+
                         val loginInteraction = remember { MutableInteractionSource() }
                         val loginPressed by loginInteraction.collectIsPressedAsState()
                         val loginScale by animateFloatAsState(
@@ -691,7 +691,7 @@ fun LoginScreen(
                             HorizontalDivider(color = BorderSubtle.copy(alpha = 0.5f), modifier = Modifier.weight(1f))
                         }
 
-                        // Pill Google Sign-In Button
+
                         OutlinedButton(
                             onClick = {
                                 focusManager.clearFocus()
@@ -732,7 +732,7 @@ fun LoginScreen(
                             Text("Google ile Devam Et", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         }
 
-                        // Clinical trust footer
+
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),

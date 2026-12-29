@@ -345,9 +345,6 @@ fun GlassCard(
     }
 }
 
-// ==========================================================================
-// Reusable Compose Motion & Micro-Interaction Helpers
-// ==========================================================================
 
 fun Modifier.dermaAppear(delayMillis: Int = 0): Modifier = composed {
     var visible by remember { mutableStateOf(false) }
@@ -959,10 +956,6 @@ fun NavHospitalIcon(
 }
 
 
-// ==========================================================================
-// Unified Split-Hero & Overlapping Bottom Sheet Design System
-// ==========================================================================
-
 @Composable
 fun DermaHeroSheetScaffold(
     title: String,
@@ -1250,7 +1243,7 @@ fun BeforeAfterComparisonSlider(
                     )
                 }
             }
-            // Divider line
+
             Box(
                 modifier = Modifier
                     .fillMaxHeight()
@@ -1258,7 +1251,7 @@ fun BeforeAfterComparisonSlider(
                     .offset(x = totalWidth * split.coerceIn(0.05f, 0.95f) - 1.25.dp)
                     .background(Color.White)
             )
-            // Labels
+
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

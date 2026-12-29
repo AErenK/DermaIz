@@ -35,7 +35,7 @@ fun ReferralPrototypeScreen(
         badgeText = "Triyaj Tamamlandı",
         onBack = onDone
     ) {
-        // Halk Diliyle Açıklayıcı Kart
+
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier.padding(18.dp),
@@ -74,7 +74,7 @@ fun ReferralPrototypeScreen(
             }
         }
 
-        // Triyaj Önceliği ve Yaklaşım Karşılaştırması
+
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier.padding(18.dp),
@@ -138,7 +138,7 @@ fun ReferralPrototypeScreen(
             }
         }
 
-        // Hızlı Aksiyonlar: PDF Özet & 14 Günlük Takip Hatırlatıcısı
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -202,7 +202,7 @@ fun ReferralPrototypeScreen(
             )
         }
 
-        // MHRS / Neyim Var? Prototip Akış Kartı
+
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier.padding(16.dp),
@@ -236,7 +236,7 @@ fun ReferralPrototypeScreen(
             }
         }
 
-        // Tıbbi Uyarı
+
         Surface(
             color = ErrorContainerBg.copy(alpha = 0.72f),
             shape = RoundedCornerShape(14.dp),

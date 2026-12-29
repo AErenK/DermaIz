@@ -1,4 +1,3 @@
-// AppNavigation.kt
 package com.dermaiz.app.navigation
 
 import androidx.compose.runtime.Composable
@@ -20,7 +19,7 @@ fun AppNavigation() {
                     navController.navigate("patient_home")
                 },
                 onNavigateToDoctor = {
-                    // navController.navigate("doctor_home")
+
                 },
                 onNavigateToRegister = {
                     navController.navigate("register")
@@ -39,7 +38,7 @@ fun AppNavigation() {
         composable("patient_home") {
             PatientHomeScreen(
                 onNavigateToAnalysis = {
-                    // navController.navigate("image_upload")
+
                 },
                 onLogout = {
                     navController.navigate("login") {

@@ -1,7 +1,3 @@
-// Supabase Edge Function: delete-account
-// Deploy: supabase functions deploy delete-account
-// Uses SUPABASE_SERVICE_ROLE_KEY strictly on the server so clients only need the anon key.
-
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 Deno.serve(async (req) => {
@@ -33,7 +29,7 @@ Deno.serve(async (req) => {
     const userId = userData.user.id;
     const adminClient = createClient(supabaseUrl, serviceRoleKey);
 
-    // 1. Delete uploaded lesion images
+
     const { data: files } = await adminClient.storage
       .from("lesion-images")
       .list(userId);
@@ -42,12 +38,12 @@ Deno.serve(async (req) => {
       await adminClient.storage.from("lesion-images").remove(paths);
     }
 
-    // 2. Delete patient records & doctor profile
+
     await adminClient.from("lesion_records").delete().eq("patient_id", userId);
     await adminClient.from("doctors").delete().eq("user_id", userId);
     await adminClient.from("notifications").delete().eq("user_id", userId);
 
-    // 3. Delete Supabase Auth user
+
     const { error: deleteError } = await adminClient.auth.admin.deleteUser(userId);
     if (deleteError) {
       return new Response(JSON.stringify({ error: deleteError.message }), {

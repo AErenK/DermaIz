@@ -41,7 +41,7 @@ actual fun rememberClinicalActions(): ClinicalActions {
                     val page = doc.startPage(pageInfo)
                     val canvas = page.canvas
 
-                    // Brand header bar
+
                     val headerPaint = Paint().apply { color = Color.rgb(2, 84, 170) }
                     canvas.drawRect(0f, 0f, 595f, 84f, headerPaint)
 
@@ -97,7 +97,7 @@ actual fun rememberClinicalActions(): ClinicalActions {
                     drawBlock("Açıklama", explanation.ifBlank { "Belirtilmedi." })
                     drawBlock("Hekim Değerlendirme Notu", doctorNotes.ifBlank { "Henüz hekim notu eklenmedi." })
 
-                    // Footer disclaimer
+
                     val linePaint = Paint().apply {
                         color = Color.rgb(226, 232, 240)
                         strokeWidth = 1f

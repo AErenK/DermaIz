@@ -104,7 +104,7 @@ fun RegisterScreen(
             )
         }
 
-        // Animated Pill Role Switcher
+
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
@@ -151,7 +151,7 @@ fun RegisterScreen(
             }
         }
 
-        // Section 1: Personal / Doctor Info
+
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 text = if (selectedRole == "patient") "1. Kişisel Bilgiler" else "1. Hekim & Kurum Bilgileri",
@@ -319,7 +319,7 @@ fun RegisterScreen(
             }
         }
 
-        // Section 2: Security
+
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 text = "2. Hesap Güvenliği",

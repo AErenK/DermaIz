@@ -14,10 +14,7 @@ object TriageEngine {
     private val highRiskClasses = setOf("mel", "melanoma", "bcc", "scc", "akiec")
     private val moderateRiskClasses = setOf("bkl", "df", "vasc", "bullous", "drug_eruption")
 
-    /**
-     * 1. Yaklaşım (yalnızca görüntü) ve 2. Yaklaşım (görüntü + belirti + klinik öykü)
-     * triyaj önceliklerini deneysel kurallarla hesaplar.
-     */
+
     fun evaluate(
         aiPrediction: String?,
         aiConfidence: Double?,
@@ -32,7 +29,7 @@ object TriageEngine {
         val normalizedPred = aiPrediction?.lowercase()?.trim().orEmpty()
         val confidence = aiConfidence ?: 0.0
 
-        // 1. Yaklaşım: Yalnızca görüntü analizi sonucu
+
         val imageOnlyPriority = when {
             !isQualityOk -> "Belirsiz (Yeni Görsel Gerekli)"
             normalizedPred in highRiskClasses && confidence >= 0.50 -> "Yüksek"
@@ -40,13 +37,13 @@ object TriageEngine {
             else -> "Düşük"
         }
 
-        // Belirti risk sinyalleri
+
         val normalizedChanges = changes.lowercase()
         val hasRapidOrSuspiciousChange = listOf(
             "büyüdü", "büyüme", "koyulaş", "renk", "şekil", "asimetri", "yara", "kabuk", "hızlı"
         ).any { normalizedChanges.contains(it) }
 
-        // 2. Yaklaşım: Görüntü + Belirti + Aile Öyküsü birlikte değerlendirmesi
+
         val combinedPriority = when {
             !isQualityOk -> "Orta"
             imageOnlyPriority == "Yüksek" -> "Yüksek"

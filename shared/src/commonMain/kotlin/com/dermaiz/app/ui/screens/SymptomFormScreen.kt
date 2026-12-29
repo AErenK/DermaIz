@@ -123,7 +123,7 @@ fun SymptomFormScreen(
         }
     ) {
 
-                // -1. Başvuru Türü (Yeni Şikâyet / Önceki Kaydın Takibi)
+
                 if (previousRecords.isNotEmpty()) {
                     GlassCard(modifier = Modifier.fillMaxWidth()) {
                         Column(
@@ -195,7 +195,7 @@ fun SymptomFormScreen(
                     }
                 }
 
-                // 0. Şehir Öncelikli Hastane ve Hekim Seçimi
+
                 GlassCard(modifier = Modifier.fillMaxWidth()) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -315,7 +315,7 @@ fun SymptomFormScreen(
                     }
                 }
 
-                // 1. Vücut Bölgesi
+
                 GlassCard(modifier = Modifier.fillMaxWidth()) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -360,7 +360,7 @@ fun SymptomFormScreen(
                     }
                 }
 
-                // 2. Şikayet Süresi
+
                 GlassCard(modifier = Modifier.fillMaxWidth()) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -427,7 +427,7 @@ fun SymptomFormScreen(
                     }
                 }
 
-                // 3. Klinik Risk Faktörleri
+
                 GlassCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
                         Text(
@@ -478,7 +478,7 @@ fun SymptomFormScreen(
                     }
                 }
 
-                // 4. Değişim Durumu
+
                 GlassCard(modifier = Modifier.fillMaxWidth()) {
                     Column(
                         modifier = Modifier.padding(16.dp),

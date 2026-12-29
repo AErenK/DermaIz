@@ -3,7 +3,6 @@ import PhotosUI
 import UserNotifications
 import Shared
 
-// MARK: - iOS Liquid Glass Design System
 
 enum DermaColors {
     static let primaryNavy = Color(UIColor { traits in
@@ -50,7 +49,7 @@ struct DermaBackdrop<Content: View>: View {
             )
             .ignoresSafeArea()
 
-            // Ambient slowly breathing azure orb
+
             Circle()
                 .fill(
                     colorScheme == .dark
@@ -63,7 +62,7 @@ struct DermaBackdrop<Content: View>: View {
                 .scaleEffect(drift ? 1.08 : 0.96)
                 .ignoresSafeArea()
 
-            // Ambient slowly breathing indigo orb
+
             Circle()
                 .fill(
                     colorScheme == .dark
@@ -153,7 +152,6 @@ struct PriorityBadge: View {
     }
 }
 
-// MARK: - Motion & Micro-Interaction Primitives
 
 struct DermaSpringButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -551,8 +549,6 @@ enum DermaReminderScheduler {
 }
 
 
-// MARK: - Unified Split-Hero & Overlapping Bottom Sheet Design System
-
 struct DermaHeroSheetScaffold<SheetContent: View, TrailingAction: View>: View {
     @Environment(\.colorScheme) private var colorScheme
     let title: String
@@ -574,7 +570,7 @@ struct DermaHeroSheetScaffold<SheetContent: View, TrailingAction: View>: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            // Animated Royal Blue / Navy Hero Background
+
             ZStack {
                 LinearGradient(
                     colors: colorScheme == .dark
@@ -617,7 +613,7 @@ struct DermaHeroSheetScaffold<SheetContent: View, TrailingAction: View>: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
-                    // Top Hero Header
+
                     VStack(alignment: .leading, spacing: 14) {
                         HStack(spacing: 12) {
                             if let onBack {
@@ -673,7 +669,7 @@ struct DermaHeroSheetScaffold<SheetContent: View, TrailingAction: View>: View {
                     .padding(.bottom, 24)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                    // Overlapping Rounded Bottom Sheet
+
                     VStack(spacing: 16) {
                         sheetContent()
                     }
@@ -756,8 +752,6 @@ struct DermaGradientPillButton: View {
 }
 
 
-// MARK: - Before / After Interactive Comparison Slider
-
 struct DermaBeforeAfterSlider: View {
     let beforeUrl: String
     let afterUrl: String
@@ -773,7 +767,7 @@ struct DermaBeforeAfterSlider: View {
                 let splitX = max(0, min(width, width * splitRatio))
 
                 ZStack(alignment: .leading) {
-                    // After (base layer)
+
                     AsyncImage(url: URL(string: afterUrl)) { phase in
                         if let img = phase.image {
                             img.resizable().scaledToFill()
@@ -784,7 +778,7 @@ struct DermaBeforeAfterSlider: View {
                     .frame(width: width, height: geo.size.height)
                     .clipped()
 
-                    // Before (clipped left layer)
+
                     AsyncImage(url: URL(string: beforeUrl)) { phase in
                         if let img = phase.image {
                             img.resizable().scaledToFill()
@@ -798,7 +792,7 @@ struct DermaBeforeAfterSlider: View {
                         Rectangle().frame(width: splitX, height: geo.size.height)
                     }
 
-                    // Divider line + draggable handle
+
                     Rectangle()
                         .fill(Color.white)
                         .frame(width: 2.5, height: geo.size.height)
@@ -816,7 +810,7 @@ struct DermaBeforeAfterSlider: View {
                         )
                         .offset(x: splitX - 16)
 
-                    // Labels
+
                     HStack {
                         Text(beforeLabel)
                             .font(.caption2.weight(.bold))

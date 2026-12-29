@@ -4,8 +4,8 @@ import androidx.compose.runtime.Composable
 
 data class ImageQualityReport(
     val isGood: Boolean,
-    val brightnessScore: Int, // 0..100
-    val sharpnessScore: Int,  // 0..100
+    val brightnessScore: Int,
+    val sharpnessScore: Int,
     val summary: String
 )
 

@@ -443,7 +443,7 @@ fun DoctorEvaluationScreen(
                 horizontalAlignment = Alignment.Start
             ) {
                 when (selectedTab) {
-                    // TAB 0: VAKALAR VE DEĞERLENDİRME
+
                     0 -> {
                         when {
                             isLoading -> {
@@ -939,7 +939,7 @@ fun DoctorEvaluationScreen(
                         }
                     }
 
-                    // TAB 1: ÖZET / İSTATİSTİK
+
                     1 -> {
                         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             Text("Triyaj Havuzu Özeti", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = PrimaryNavy)
@@ -978,7 +978,7 @@ fun DoctorEvaluationScreen(
                         }
                     }
 
-                    // TAB 2: HEKİM PROFİLİ VE HASTANE KAYDI
+
                     2 -> {
                         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             GlassCard(modifier = Modifier.fillMaxWidth()) {

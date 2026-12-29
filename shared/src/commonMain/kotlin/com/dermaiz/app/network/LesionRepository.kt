@@ -154,7 +154,7 @@ object LesionRepository {
     }
 
     suspend fun deleteUserAccountAndData(userId: String) {
-        // 1. Delete user's uploaded images from storage (best effort)
+
         try {
             val bucket = Supabase.client.storage.from(BUCKET_NAME)
             val files = bucket.list(userId)
@@ -165,14 +165,14 @@ object LesionRepository {
         } catch (_: Exception) {
         }
 
-        // 2. Delete patient lesion records from database
+
         Supabase.client.from(TABLE_NAME).delete {
             filter {
                 eq("patient_id", userId)
             }
         }
 
-        // 3. Delete doctor profile row if exists (safe no-op for patients)
+
         try {
             Supabase.client.from(DOCTORS_TABLE).delete {
                 filter {
@@ -182,7 +182,7 @@ object LesionRepository {
         } catch (_: Exception) {
         }
 
-        // 4. Permanently delete auth user from Supabase Auth
+
         val http = HttpClient()
         try {
             val response = http.delete("${Supabase.SUPABASE_URL}/auth/v1/admin/users/$userId") {
@@ -197,7 +197,7 @@ object LesionRepository {
             http.close()
         }
 
-        // 5. Clear local session
+
         try {
             Supabase.client.auth.signOut()
         } catch (_: Exception) {
